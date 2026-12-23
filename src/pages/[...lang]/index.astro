@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import heroArt from '../../assets/art/hero-space.png';
 import ButtonLink from '../../components/ButtonLink.astro';
+import GameCarousel from '../../components/GameCarousel.astro';
 import GameEntry from '../../components/GameEntry.astro';
 import NewsList from '../../components/NewsList.astro';
 import PixelStar from '../../components/PixelStar.astro';
@@ -60,6 +61,8 @@ const channels = (['general', 'business', 'support'] as const).flatMap((kind) =>
         </div>
         {single ? (
           <GameEntry game={games[0]!} lang={lang} layout="row" />
+        ) : games.length > 2 ? (
+          <GameCarousel games={games} lang={lang} />
         ) : (
           <div class="grid gap-10 md:grid-cols-2">
             {games.map((game) => (

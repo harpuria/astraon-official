@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { ui, type Locale } from '../i18n/ui';
+import GameEntry from './GameEntry.astro';
+
+interface Props {
+  games: CollectionEntry<'games'>[];
+  lang: Locale;
+}
+const { games, lang } = Astro.props;
+const t = ui[lang].games;
+const buttonClass =
+  'inline-flex size-12 cursor-pointer items-center justify-center rounded-ui border-2 border-star transition-colors hover:bg-star/10 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent';
+---
+
+<div data-carousel role="group" aria-labelledby="games-heading" class="min-w-0">
+  {/* 스크립트가 없어도 옆으로 밀어 볼 수 있고, 버튼은 스크립트가 켜질 때만 보인다. 넓은 화면에서는 제목 줄 오른쪽에 둔다. */}
+  <div data-controls hidden class="mb-5 flex items-center justify-end gap-3 md:-mt-20 lg:-mt-22">
+    <p data-position aria-live="polite" class="mr-2 font-bold tabular-nums"></p>
+    <button type="button" data-step="-1" aria-label={t.previous} class={buttonClass}>
+      <svg
+        class="size-5 text-gold"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path d="M18 10H3M9 4l-6 6 6 6"></path>
+      </svg>
+    </button>
+    <button type="button" data-step="1" aria-label={t.next} class={buttonClass}>
+      <svg
+        class="size-5 text-gold"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path d="M2 10h15M11 4l6 6-6 6"></path>
+      </svg>
+    </button>
+  </div>
+  {/* 안쪽 여백은 포커스 테두리가 잘리지 않게 한다. */}
+  <ul
+    data-track
+    role="list"
+    class="-m-2 flex snap-x snap-mandatory scroll-px-2 gap-6 overflow-x-auto overscroll-x-contain p-2 [scrollbar-width:none] lg:gap-10"
+  >
+    {games.map((game) => (
+      <li class="relative grid shrink-0 basis-[86%] snap-start md:basis-[45%]">
+        <GameEntry game={game} lang={lang} layout="card" />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const position = root.querySelector<HTMLElement>('[data-position]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-step]')];
+    const items = [...track.children] as HTMLElement[];
+    // 넘어가는 도중에 다시 눌러도 누른 만큼 넘어가도록 목적지를 기억한다.
+    let target: number | null = null;
+
+    const end = () => track.scrollWidth - track.clientWidth;
+    const offset = (index: number) => Math.min(items[index]!.offsetLeft - items[0]!.offsetLeft, end());
+
+    const update = () => {
+      const left = track.scrollLeft;
+      if (target !== null && Math.abs(left - offset(target)) < 2) target = null;
+      const box = track.getBoundingClientRect();
+      const visible = items.flatMap((item, index) => {
+        const { left: start, right } = item.getBoundingClientRect();
+        return start >= box.left - 2 && right <= box.right + 2 ? [index + 1] : [];
+      });
+      if (visible.length > 0) {
+        const [first, last] = [visible[0], visible.at(-1)];
+        const text = `${first === last ? first : `${first}–${last}`} / ${items.length}`;
+        if (position.textContent !== text) position.textContent = text;
+      }
+      for (const button of buttons) {
+        const done = button.dataset.step === '1' ? left >= end() - 2 : left <= 2;
+        button.setAttribute('aria-disabled', String(done));
+      }
+    };
+
+    const move = (step: number) => {
+      const left = track.scrollLeft;
+      let from = target;
+      if (from === null) {
+        // 끝에서는 여러 카드의 위치가 같으므로, 되돌아갈 때 실제로 움직이는 카드를 고른다.
+        const near = items.findIndex((_, index) => offset(index) >= left - 2);
+        from = near === -1 ? items.length - 1 : near;
+      }
+      const next = Math.max(0, Math.min(items.length - 1, from + step));
+      target = offset(next) === left ? null : next;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({ left: offset(next), behavior: reduce ? 'auto' : 'smooth' });
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') !== 'true') move(Number(button.dataset.step));
+      });
+    }
+    for (const type of ['pointerdown', 'wheel', 'keydown'] as const) {
+      track.addEventListener(type, () => (target = null), { passive: true });
+    }
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    root.querySelector<HTMLElement>('[data-controls]')!.hidden = false;
+    update();
+  }
+</script>

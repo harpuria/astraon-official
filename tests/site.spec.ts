@@ -33,6 +33,8 @@ for (const path of pages) {
       const overflow = await page.evaluate(() => {
         const limit = document.documentElement.clientWidth;
         const cut = [...document.querySelectorAll('main *, header *, footer *')].filter((el) => {
+          // 캐러셀의 다음 카드는 일부러 화면 밖에 둔다.
+          if (el.closest('[data-track] li')) return false;
           const r = el.getBoundingClientRect();
           return r.width > 1 && (r.right > limit + 1 || r.left < -1);
         });
@@ -119,6 +121,16 @@ test('연락 수단이 없으면 문의를 메뉴에서 숨긴다', async ({ pag
   for (const path of ['/', '/ko/', '/press/']) {
     await page.goto(path);
     await expect(page.locator('a[href$="contact"], #contact')).toHaveCount(0);
+  }
+});
+
+test('푸터에는 게임과 스튜디오 링크를 두지 않는다', async ({ page }) => {
+  for (const path of ['/', '/ko/', '/terms/']) {
+    await page.goto(path);
+    await expect(page.getByRole('contentinfo').locator('a[href$="#games"], a[href$="#studio"]')).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole('contentinfo').locator('a[href$="/press/"]')).toHaveCount(1);
   }
 });
 

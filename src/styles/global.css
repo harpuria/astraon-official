@@ -45,6 +45,10 @@
     line-height: 1.25;
   }
 
+  [hidden] {
+    display: none !important;
+  }
+
   :focus-visible {
     outline: 3px solid var(--focus, var(--color-navy));
     outline-offset: 3px;

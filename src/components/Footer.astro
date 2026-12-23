@@ -26,8 +26,6 @@ const hasNews = (await getNews(lang)).length > 0;
 const legal = await getLegal(lang);
 const other = otherLocale(lang);
 const links = [
-  ...(hasGames ? [{ url: sectionHref(lang, 'games'), label: t.nav.games }] : []),
-  { url: sectionHref(lang, 'studio'), label: t.nav.studio },
   ...(hasNews ? [{ url: href(lang, '/news/'), label: t.nav.news }] : []),
   ...(hasGames ? [{ url: href(lang, '/press/'), label: t.press.heading }] : []),
   ...(hasContact ? [{ url: sectionHref(lang, 'contact'), label: t.nav.contact }] : []),
