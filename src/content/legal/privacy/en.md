@@ -93,7 +93,7 @@ If you do not want your information transferred, you can delete your account or 
 
 ## 8. Cookies, advertising identifiers and personalized ads
 
-This website does not set cookies and does not use analytics or advertising tools.
+This website does not set cookies and does not use analytics or advertising tools. If you change the language, your choice is stored in your browser. It is not sent to us, and clearing site data in your browser deletes it.
 
 In games with ads, advertising partners may collect your advertising identifier and ad interactions to show ads and measure results. We provide personalized ads only with any consent the law requires.
 

@@ -185,3 +185,39 @@ test('편집 화면은 빌드 결과에 들어가지 않는다', async ({ reques
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });
+
+test.describe('첫 화면 언어', () => {
+  const cases = [
+    { locale: 'ko-KR', url: /\/ko\/$/ },
+    { locale: 'ko', url: /\/ko\/$/ },
+    { locale: 'en-US', url: /:\d+\/$/ },
+    { locale: 'ja-JP', url: /:\d+\/$/ },
+  ];
+  for (const { locale, url } of cases) {
+    test.describe(locale, () => {
+      test.use({ locale });
+      test('브라우저 언어에 맞는 홈을 연다', async ({ page }) => {
+        await page.goto('/');
+        await expect(page).toHaveURL(url);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale.startsWith('ko') ? 'ko' : 'en');
+      });
+    });
+  }
+
+  test.describe('한국어 브라우저', () => {
+    test.use({ locale: 'ko-KR' });
+    test('직접 고른 영어를 기억하고 다른 페이지 주소는 바꾸지 않는다', async ({ page }) => {
+      await page.goto('/studio/');
+      await expect(page).toHaveURL(/:\d+\/studio\/$/);
+      await page.getByRole('banner').getByRole('link', { name: 'Astraon home' }).click();
+      await expect(page).toHaveURL(/:\d+\/$/);
+
+      await page.goto('/ko/');
+      await page.getByRole('banner').getByRole('link', { name: 'English' }).click();
+      await expect(page).toHaveURL(/:\d+\/$/);
+      await page.goto('about:blank');
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    });
+  });
+});

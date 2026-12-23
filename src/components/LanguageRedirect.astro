@@ -1,0 +1,18 @@
+---
+import { href } from '../lib/content';
+
+// 첫 화면(/)에 처음 들어온 방문자만 보낸다. 직접 고른 언어가 있으면 브라우저 언어보다 우선한다.
+// 사이트 안에서 이동해 온 경우와 다른 페이지의 주소는 그대로 둔다. 화면이 그려지기 전에 실행한다.
+const root = href('en');
+const ko = href('ko');
+---
+
+<script is:inline define:vars={{ root, ko }}>
+  let lang = null;
+  try {
+    lang = localStorage.getItem('lang');
+  } catch {}
+  lang ??= navigator.language.toLowerCase().split('-')[0];
+  const inside = document.referrer.startsWith(location.origin + root);
+  if (lang === 'ko' && !inside) location.replace(ko + location.search + location.hash);
+</script>

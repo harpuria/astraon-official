@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import heroArt from '../assets/art/hero-space.png';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import LanguageRedirect from '../components/LanguageRedirect.astro';
 import { locales, ui, type Locale } from '../i18n/ui';
 import { href, otherLocale } from '../lib/content';
 import '../styles/global.css';
@@ -46,6 +47,7 @@ const ogImage =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {lang === 'en' && path === '/' && <LanguageRedirect />}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f8f7f4" />
@@ -85,5 +87,17 @@ const ogImage =
       <slot />
     </main>
     <Footer lang={lang} switchHref={switchHref} />
+    <script>
+      // 방문자가 고른 언어를 기억한다. components/LanguageRedirect.astro가 읽는다.
+      document.addEventListener('click', (event) => {
+        const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-switch-language]');
+        if (!link) return;
+        try {
+          localStorage.setItem('lang', link.hreflang);
+        } catch {
+          // 저장이 막힌 브라우저에서는 기억하지 않는다.
+        }
+      });
+    </script>
   </body>
 </html>
