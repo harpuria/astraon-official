@@ -1,0 +1,25 @@
+---
+import ButtonLink from '../components/ButtonLink.astro';
+import { ui } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { href } from '../lib/content';
+
+// 정적 호스팅은 404 파일을 하나만 쓰는 경우가 많아 두 언어를 함께 안내한다.
+const en = ui.en.notFound;
+const ko = ui.ko.notFound;
+---
+
+<BaseLayout lang="en" title={en.title} description={en.body} path="/404/" available={['en']} noindex>
+  <div class="wrap grid gap-12 pt-10 pb-16 md:grid-cols-2 lg:gap-16 lg:pt-16 lg:pb-24">
+    <div>
+      <h1 class="text-title">{en.title}</h1>
+      <p class="mt-4 mb-8 text-lg text-muted">{en.body}</p>
+      <ButtonLink href={href('en')}>{en.home}</ButtonLink>
+    </div>
+    <div lang="ko">
+      <h2 class="text-title">{ko.title}</h2>
+      <p class="mt-4 mb-8 text-lg text-muted">{ko.body}</p>
+      <ButtonLink href={href('ko')}>{ko.home}</ButtonLink>
+    </div>
+  </div>
+</BaseLayout>

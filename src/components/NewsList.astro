@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n/ui';
+import { href, parseDocId } from '../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'news'>[];
+  lang: Locale;
+  heading?: 'h2' | 'h3';
+}
+const { posts, lang, heading: Heading = 'h2' } = Astro.props;
+const format = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<ul class="divide-y divide-line border-y border-line">
+  {posts.map((post) => (
+    <li class="py-6">
+      <time datetime={post.data.publishedAt.toISOString().slice(0, 10)} class="text-sm text-muted">
+        {format.format(post.data.publishedAt)}
+      </time>
+      <Heading class="mt-1 text-2xl">
+        <a href={href(lang, `/news/${parseDocId(post).slug}/`)} class="underline-offset-4 hover:underline">
+          {post.data.title}
+        </a>
+      </Heading>
+      <p class="mt-2 text-muted">{post.data.excerpt}</p>
+    </li>
+  ))}
+</ul>

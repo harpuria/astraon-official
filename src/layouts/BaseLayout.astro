@@ -1,0 +1,89 @@
+---
+import { getImage } from 'astro:assets';
+import heroArt from '../assets/art/hero-space.png';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { locales, ui, type Locale } from '../i18n/ui';
+import { href, otherLocale } from '../lib/content';
+import '../styles/global.css';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** 언어 접두사를 뺀 경로. 예: /games/ */
+  path: string;
+  /** 이 페이지가 실제로 존재하는 언어 */
+  available?: readonly Locale[];
+  /** 번역이 없을 때 언어 전환이 향할 경로 */
+  fallbackPath?: string;
+  image?: ImageMetadata;
+  noindex?: boolean;
+}
+const {
+  lang,
+  title,
+  description,
+  path,
+  available = locales,
+  fallbackPath = '/',
+  image = heroArt,
+  noindex = false,
+} = Astro.props;
+const t = ui[lang];
+const other = otherLocale(lang);
+const switchHref = href(other, available.includes(other) ? path : fallbackPath);
+const pageTitle = path === '/' ? `${t.siteName} | ${title}` : `${title} | ${t.siteName}`;
+
+const origin = noindex ? undefined : Astro.site;
+const absolute = (url: string) => new URL(url, origin).href;
+const ogImage =
+  origin && (await getImage({ src: image, width: 1200, height: 630, fit: 'cover', format: 'jpg' }));
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f7f4" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'ko_KR'} />
+    {!origin && <meta name="robots" content="noindex" />}
+    {origin && (
+      <>
+        <link rel="canonical" href={absolute(href(lang, path))} />
+        {available.map((l) => (
+          <link rel="alternate" hreflang={l} href={absolute(href(l, path))} />
+        ))}
+        {available.includes('en') && (
+          <link rel="alternate" hreflang="x-default" href={absolute(href('en', path))} />
+        )}
+        <meta property="og:url" content={absolute(href(lang, path))} />
+        {ogImage && <meta property="og:image" content={absolute(ogImage.src)} />}
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="on-navy fixed top-2 left-2 z-20 -translate-y-20 rounded-ui px-4 py-3 font-bold focus:translate-y-0"
+    >
+      {t.skip}
+    </a>
+    <Header lang={lang} switchHref={switchHref} />
+    <main id="main" tabindex="-1" class="flex flex-1 flex-col outline-none">
+      <slot />
+    </main>
+    <Footer lang={lang} switchHref={switchHref} />
+  </body>
+</html>

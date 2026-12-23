@@ -1,0 +1,27 @@
+---
+import GameEntry from '../../../components/GameEntry.astro';
+import { ui } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getGames, localePaths } from '../../../lib/content';
+
+// 공개된 게임이 없으면 목록 페이지를 만들지 않는다.
+export const getStaticPaths = async () => ((await getGames()).length > 0 ? localePaths() : []);
+const { lang } = Astro.props;
+const t = ui[lang].games;
+const games = await getGames();
+const single = games.length === 1;
+---
+
+<BaseLayout lang={lang} title={t.heading} description={t.subheading} path="/games/">
+  <div class="wrap pt-10 pb-12 lg:pt-16 lg:pb-16">
+    <h1 class="text-hero">{t.heading}</h1>
+    <p class="mt-4 text-lg text-muted lg:text-xl">{t.subheading}</p>
+  </div>
+  <div class="on-navy section grow">
+    <div class:list={['wrap grid gap-10 lg:gap-14', !single && 'md:grid-cols-2']}>
+      {games.map((game) => (
+        <GameEntry game={game} lang={lang} layout={single ? 'row' : 'card'} heading="h2" />
+      ))}
+    </div>
+  </div>
+</BaseLayout>

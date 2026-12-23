@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+/* 편집 화면과 문구는 클래스 이름이 아니므로 훑지 않는다. */
+@source not '../../cms';
+@source not '../content';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+@theme {
+  --color-*: initial;
+  --color-navy: #111233;
+  --color-gold: #ffcc42;
+  --color-violet: #a18aff;
+  --color-star: #f8f7f4;
+  --color-muted: #55566b;
+  --color-line: #dcdce4;
+  --font-sans: 'Pretendard Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-hero: clamp(2.25rem, 5.5vw, 4.75rem);
+  --text-title: clamp(2rem, 4vw, 3.25rem);
+  --radius-ui: 4px;
+  --default-transition-duration: 200ms;
+}
+
+@layer base {
+  html {
+    background: var(--color-star);
+    color: var(--color-navy);
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  :lang(ko):is(h1, h2, h3) {
+    line-height: 1.25;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-navy));
+    outline-offset: 3px;
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 24px;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 48px;
+  }
+}
+
+@utility section {
+  padding-block: 48px;
+  @media (width >= 64rem) {
+    padding-block: 80px;
+  }
+}
+
+@utility on-navy {
+  --focus: var(--color-gold);
+  background: var(--color-navy);
+  color: var(--color-star);
+}
+
+@utility prose {
+  max-width: 42rem;
+  & > * + * {
+    margin-top: 1rem;
+  }
+  & h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+  }
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  & ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

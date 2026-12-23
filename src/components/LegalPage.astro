@@ -1,0 +1,29 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import type { Locale } from '../i18n/ui';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  lang: Locale;
+  doc: CollectionEntry<'legal'>;
+  available: Locale[];
+  path: string;
+}
+const { lang, doc, available, path } = Astro.props;
+const { Content } = await render(doc);
+---
+
+<BaseLayout
+  lang={lang}
+  title={doc.data.title}
+  description={doc.data.description}
+  path={path}
+  available={available}
+>
+  <article class="wrap pt-10 pb-16 lg:pt-16">
+    <h1 class="mb-10 text-title">{doc.data.title}</h1>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

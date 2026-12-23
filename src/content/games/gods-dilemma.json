@@ -1,0 +1,45 @@
+{
+  "title": {
+    "en": "God’s Dilemma",
+    "ko": "신의 딜레마"
+  },
+  "titleNote": {
+    "en": "Working title"
+  },
+  "summary": {
+    "en": "Answer the prayers of a medieval world. Every choice shapes the balance of your people.",
+    "ko": "중세풍 세계의 청원에 답하세요. 당신의 모든 선택이 백성들의 균형을 바꿉니다."
+  },
+  "description": {
+    "en": "Become a god faced with the pleas of your people. Weigh faith, prosperity, free will and belief as your decisions steer the fate of the world. Keeping every force in balance is never simple.",
+    "ko": "신이 되어 백성들의 청원에 답합니다. 신앙과 번영, 자유의지 사이에서 균형을 고민하며 세계의 운명을 이끄세요. 모든 힘의 균형을 유지하는 일은 결코 쉽지 않습니다."
+  },
+  "genre": {
+    "en": "Choice-based card game",
+    "ko": "선택형 카드 게임"
+  },
+  "status": "released",
+  "cover": {
+    "src": "../../assets/art/gods-dilemma-cover.png",
+    "alt": {
+      "en": "Pixel-art medieval village at sunrise",
+      "ko": "해가 떠오르는 중세 마을 픽셀 아트"
+    },
+    "kind": "concept"
+  },
+  "order": 1,
+  "platforms": [
+    {
+      "id": "crazygames",
+      "url": "https://www.crazygames.com/",
+      "public": true
+    },
+    {
+      "id": "google-play",
+      "url": "https://play.google.com/store/games",
+      "public": true
+    }
+  ],
+  "sample": true,
+  "published": true
+}

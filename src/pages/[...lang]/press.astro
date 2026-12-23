@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../../assets/brand/brand-icon.png';
+import wordmarkDark from '../../assets/brand/wordmark-dark.png';
+import wordmarkLight from '../../assets/brand/wordmark-light.png';
+import ContactChannel from '../../components/ContactChannel.astro';
+import SampleNote from '../../components/SampleNote.astro';
+import { ui } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getGames, href, localePaths, platformNames } from '../../lib/content';
+
+// 공개된 게임이 생긴 뒤에 연다.
+export const getStaticPaths = async () => ((await getGames()).length > 0 ? localePaths() : []);
+const { lang } = Astro.props;
+const t = ui[lang];
+const games = await getGames();
+const logos = [
+  { src: wordmarkLight, name: t.press.logoNames.light, file: 'astraon-logo-light-bg.png', box: 'bg-star' },
+  { src: wordmarkDark, name: t.press.logoNames.dark, file: 'astraon-logo-dark-bg.png', box: 'bg-[#0d0e2e]' },
+  { src: icon, name: t.press.logoNames.icon, file: 'astraon-icon.png', box: 'bg-star' },
+];
+const linkClass = 'inline-flex min-h-11 items-center font-bold underline underline-offset-4';
+---
+
+<BaseLayout lang={lang} title={t.press.heading} description={t.press.body} path="/press/">
+  <div class="wrap grid gap-14 pt-10 pb-16 lg:gap-20 lg:pt-16 lg:pb-24">
+    <div>
+      <h1 class="text-hero">{t.press.heading}</h1>
+      <p class="mt-4 text-lg text-muted lg:text-xl">{t.press.body}</p>
+    </div>
+
+    <section>
+      <h2 class="text-title">{t.press.about}</h2>
+      <p class="mt-4 max-w-2xl text-lg">{t.studio.body}</p>
+    </section>
+
+    <section>
+      <h2 class="text-title">{t.press.logos}</h2>
+      <p class="mt-4 text-lg">{t.press.logoRule}</p>
+      <ul class="mt-8 grid gap-8 md:grid-cols-3">
+        {logos.map(({ src, name, file, box }) => (
+          <li>
+            <div class={`flex h-44 items-center justify-center border border-line p-6 ${box}`}>
+              <Image
+                src={src}
+                alt=""
+                height={96}
+                densities={[1, 2]}
+                class="max-h-24 w-auto max-w-full object-contain"
+              />
+            </div>
+            <h3 class="mt-4 text-lg">{name}</h3>
+            <a href={src.src} download={file} class={linkClass}>
+              {t.press.download}
+              <span class="sr-only">: {name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-title">{t.press.games}</h2>
+      <ul class="mt-8 grid gap-10 md:grid-cols-2">
+        {games.map(({ id, data }) => (
+          <li>
+            <Image
+              src={data.cover.src}
+              alt={data.cover.alt[lang]}
+              widths={[400, 640, 1120]}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              class="aspect-video h-auto w-full object-cover"
+            />
+            {data.cover.kind === 'concept' && <p class="mt-2 text-sm text-muted">{t.games.conceptArt}</p>}
+            <h3 class="mt-4 text-2xl">
+              <a href={href(lang, `/games/${id}/`)} class="underline-offset-4 hover:underline">
+                {data.title[lang]}
+              </a>
+            </h3>
+            {data.sample && <SampleNote lang={lang} class="mt-3" />}
+            <p class="mt-3">{data.summary[lang]}</p>
+            <p class="mt-3 text-muted">
+              {[
+                data.genre[lang],
+                t.games.statuses[data.status],
+                ...data.platforms.filter((p) => p.public).map((p) => platformNames[p.id]),
+              ].join(', ')}
+            </p>
+            <a href={data.cover.src.src} download={`${id}-art.png`} class={linkClass}>
+              {t.press.download}
+              <span class="sr-only">: {data.title[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="mb-2 text-title">{t.press.contact}</h2>
+      <ContactChannel lang={lang} kind="business" />
+    </section>
+  </div>
+</BaseLayout>

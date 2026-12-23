@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/wordmark-light.png';
+import { ui, type Locale } from '../i18n/ui';
+import { getGamesHref, getNews, hasContact, href, otherLocale } from '../lib/content';
+
+interface Props {
+  lang: Locale;
+  switchHref: string;
+}
+const { lang, switchHref } = Astro.props;
+const t = ui[lang];
+const gamesHref = await getGamesHref(lang);
+const hasNews = (await getNews(lang)).length > 0;
+const links = [
+  ...(gamesHref ? [{ url: gamesHref, label: t.nav.games }] : []),
+  { url: href(lang, '/studio/'), label: t.nav.studio },
+  ...(hasNews ? [{ url: href(lang, '/news/'), label: t.nav.news }] : []),
+];
+// 연락 수단이 확정되기 전에는 메뉴에서 숨긴다. /contact/ 주소는 유지된다.
+const contact = hasContact && { url: href(lang, '/contact/'), label: t.nav.contact };
+const { pathname } = Astro.url;
+const current = (url: string) =>
+  pathname === url ? ('page' as const) : pathname.startsWith(url) ? ('true' as const) : undefined;
+const other = otherLocale(lang);
+const linkClass =
+  'inline-flex min-h-11 items-center font-bold decoration-gold decoration-3 underline-offset-8 hover:underline aria-[current]:underline';
+---
+
+<header class="relative z-10">
+  <div class="wrap flex h-16 items-center justify-between gap-6 lg:h-20">
+    <a href={href(lang)} class="shrink-0" aria-current={current(href(lang)) === 'page' ? 'page' : undefined}>
+      <Image
+        src={logo}
+        alt={t.nav.home}
+        width={176}
+        densities={[1, 2, 3]}
+        loading="eager"
+        class="h-auto w-36 lg:w-44"
+      />
+    </a>
+
+    <nav aria-label={t.mainNav} class="hidden flex-1 items-center justify-end gap-8 md:flex">
+      <ul class="flex flex-1 justify-center gap-10">
+        {links.map(({ url, label }) => (
+          <li>
+            <a href={url} class={linkClass} aria-current={current(url)}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={switchHref} lang={other} hreflang={other} class={linkClass}>
+        {t.switchLanguage}
+      </a>
+      {contact && (
+        <a
+          href={contact.url}
+          aria-current={current(contact.url)}
+          class="inline-flex min-h-11 items-center rounded-ui border-2 border-navy px-5 font-bold transition-colors hover:bg-navy hover:text-star aria-[current]:bg-navy aria-[current]:text-star"
+        >
+          {contact.label}
+        </a>
+      )}
+    </nav>
+
+    <details class="group md:hidden" data-menu>
+      <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-ui border-2 border-navy px-4 font-bold [&::-webkit-details-marker]:hidden">
+        {t.menu}
+        <svg class="size-4" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+          <path class="group-open:hidden" d="M1 4h14M1 12h14"></path>
+          <path class="hidden group-open:block" d="M2 2l12 12M14 2L2 14"></path>
+        </svg>
+      </summary>
+      <nav aria-label={t.mainNav} class="absolute inset-x-0 top-full border-y border-line bg-star shadow-lg">
+        <ul class="wrap py-3">
+          {[...links, ...(contact ? [contact] : [])].map(({ url, label }) => (
+            <li>
+              <a href={url} class={`${linkClass} w-full text-lg`} aria-current={current(url)}>
+                {label}
+              </a>
+            </li>
+          ))}
+          <li class="mt-2 border-t border-line pt-2">
+            <a href={switchHref} lang={other} hreflang={other} class={`${linkClass} w-full text-lg`}>
+              {t.switchLanguage}
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
+  if (menu) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget as Node)) menu.open = false;
+    });
+  }
+</script>

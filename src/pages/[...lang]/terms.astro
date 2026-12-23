@@ -1,0 +1,8 @@
+---
+import LegalPage from '../../components/LegalPage.astro';
+import { legalPaths } from '../../lib/content';
+
+export const getStaticPaths = () => legalPaths('terms');
+---
+
+<LegalPage {...Astro.props} path="/terms/" />

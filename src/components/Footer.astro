@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/brand/wordmark-dark.png';
+import { site } from '../config/site';
+import { ui, type Locale } from '../i18n/ui';
+import { getGamesHref, getLegal, getNews, hasContact, href, otherLocale, parseDocId } from '../lib/content';
+
+interface Props {
+  lang: Locale;
+  switchHref: string;
+}
+const { lang, switchHref } = Astro.props;
+const t = ui[lang];
+const gamesHref = await getGamesHref(lang);
+const hasNews = (await getNews(lang)).length > 0;
+const legal = await getLegal(lang);
+const other = otherLocale(lang);
+const links = [
+  ...(gamesHref ? [{ url: gamesHref, label: t.nav.games }] : []),
+  { url: href(lang, '/studio/'), label: t.nav.studio },
+  ...(hasNews ? [{ url: href(lang, '/news/'), label: t.nav.news }] : []),
+  ...(gamesHref ? [{ url: href(lang, '/press/'), label: t.press.heading }] : []),
+  ...(hasContact ? [{ url: href(lang, '/contact/'), label: t.nav.contact }] : []),
+  ...legal.map((doc) => ({ url: href(lang, `/${parseDocId(doc).slug}/`), label: doc.data.title })),
+];
+const linkClass = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline';
+---
+
+<footer class="on-navy border-t border-star/15">
+  <div class="wrap flex flex-col gap-8 py-12 md:flex-row md:items-center md:justify-between">
+    <div>
+      {/* 원본 배경이 불투명 네이비라서 lighten 합성으로 푸터 색과 이어지게 한다. */}
+      <Image src={logo} alt={t.siteName} width={160} densities={[1, 2, 3]} class="mix-blend-lighten" />
+      <p class="mt-4 text-sm text-star/75">
+        © {new Date().getFullYear()} {t.siteName}
+      </p>
+    </div>
+    <nav aria-label={t.footerNav}>
+      <ul class="flex flex-wrap gap-x-8 gap-y-1">
+        {links.map(({ url, label }) => (
+          <li>
+            <a href={url} class={linkClass}>
+              {label}
+            </a>
+          </li>
+        ))}
+        {site.socials.map(({ url, label }) => (
+          <li>
+            <a href={url} class={linkClass} rel="noopener noreferrer">
+              {label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={switchHref} lang={other} hreflang={other} class={linkClass}>
+            {t.switchLanguage}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,32 @@
+---
+import NewsList from '../../../components/NewsList.astro';
+import { locales, ui } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getNews, langParam } from '../../../lib/content';
+
+// 공개된 글이 있는 언어만 페이지를 만든다.
+export async function getStaticPaths() {
+  const lists = await Promise.all(locales.map(async (lang) => ({ lang, posts: await getNews(lang) })));
+  const filled = lists.filter(({ posts }) => posts.length > 0);
+  const available = filled.map(({ lang }) => lang);
+  return filled.map(({ lang, posts }) => ({
+    params: { lang: langParam(lang) },
+    props: { lang, posts, available },
+  }));
+}
+const { lang, posts, available } = Astro.props;
+const t = ui[lang].news;
+---
+
+<BaseLayout
+  lang={lang}
+  title={t.heading}
+  description={posts[0]!.data.excerpt}
+  path="/news/"
+  available={available}
+>
+  <div class="wrap pt-10 pb-16 lg:pt-16">
+    <h1 class="mb-10 text-hero">{t.heading}</h1>
+    <NewsList posts={posts} lang={lang} />
+  </div>
+</BaseLayout>

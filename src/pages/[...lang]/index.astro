@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import heroArt from '../../assets/art/hero-space.png';
+import ButtonLink from '../../components/ButtonLink.astro';
+import GameEntry from '../../components/GameEntry.astro';
+import NewsList from '../../components/NewsList.astro';
+import PixelStar from '../../components/PixelStar.astro';
+import { ui } from '../../i18n/ui';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getGames, getGamesHref, getNews, href, localePaths } from '../../lib/content';
+
+export const getStaticPaths = localePaths;
+const { lang } = Astro.props;
+const t = ui[lang];
+const games = await getGames();
+const news = (await getNews(lang)).slice(0, 3);
+const gamesHref = await getGamesHref(lang);
+const single = games.length === 1;
+---
+
+<BaseLayout lang={lang} title={t.home.title} description={t.home.subtitle} path="/">
+  <section class="wrap grid items-center gap-10 pt-6 pb-12 md:grid-cols-2 lg:gap-16 lg:pt-4 lg:pb-16">
+    <div>
+      <div class="relative mb-4 h-12 w-20 text-gold" aria-hidden="true">
+        <PixelStar class="absolute top-2 left-6 size-9" />
+        <PixelStar class="absolute bottom-0 left-0 size-4" />
+        <PixelStar class="absolute top-0 right-0 size-3" />
+      </div>
+      <h1 class="text-hero">{t.home.title}</h1>
+      <p class="mt-5 mb-8 max-w-md text-lg text-muted lg:text-xl">{t.home.subtitle}</p>
+      <ButtonLink href={gamesHref ?? href(lang, '/studio/')}>
+        {gamesHref ? t.home.cta : t.home.studioCta}
+      </ButtonLink>
+    </div>
+    <Picture
+      src={heroArt}
+      alt={t.home.heroAlt}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[400, 640, 800, 1120, 1402]}
+      sizes="(min-width: 1280px) 560px, (min-width: 768px) 48vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="h-auto w-full"
+    />
+  </section>
+
+  {games.length > 0 && (
+    <section class="on-navy section" aria-labelledby="games-heading">
+      <div class:list={['wrap grid gap-8 lg:gap-10', single && 'lg:grid-cols-[1fr_3fr] lg:items-center']}>
+        <div>
+          <h2 id="games-heading" class="text-title">
+            {t.games.heading}
+          </h2>
+          <p class="mt-3 text-lg text-star/85">{t.games.subheading}</p>
+        </div>
+        {single ? (
+          <GameEntry game={games[0]!} lang={lang} layout="row" />
+        ) : (
+          <div class="grid gap-10 md:grid-cols-2">
+            {games.map((game) => (
+              <GameEntry game={game} lang={lang} layout="card" />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <section
+    class="wrap section flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between lg:gap-16"
+    aria-labelledby="studio-heading"
+  >
+    <h2 id="studio-heading" class="max-w-2xl text-2xl lg:text-3xl">
+      {t.studio.short}
+    </h2>
+    {gamesHref && <ButtonLink href={href(lang, '/studio/')}>{t.home.studioCta}</ButtonLink>}
+  </section>
+
+  {news.length > 0 && (
+    <section class="wrap section" aria-labelledby="news-heading">
+      <h2 id="news-heading" class="mb-8 text-title">
+        {t.home.newsHeading}
+      </h2>
+      <NewsList posts={news} lang={lang} heading="h3" />
+    </section>
+  )}
+</BaseLayout>

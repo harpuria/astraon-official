@@ -1,0 +1,186 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const paths = [
+  '/',
+  '/games/',
+  '/games/gods-dilemma/',
+  '/games/gods-dilemma/support/',
+  '/games/gods-dilemma/privacy/',
+  '/games/gods-dilemma/terms/',
+  '/games/gods-dilemma/account-deletion/',
+  '/games/example-space-game/',
+  '/games/example-space-game/support/',
+  '/games/example-space-game/privacy/',
+  '/studio/',
+  '/press/',
+  '/contact/',
+];
+const pages = [...paths, ...paths.map((p) => `/ko${p}`), '/missing-page/'];
+const widths = [320, 375, 768, 1024, 1440];
+
+for (const path of pages) {
+  test(`${path}: 레이아웃, 콘솔, 이미지, 접근성`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => {
+      if (m.type() === 'error' && !(path === '/missing-page/' && m.text().includes('404')))
+        errors.push(m.text());
+    });
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(path === '/missing-page/' ? 404 : 200);
+    await expect(page.locator('html')).toHaveAttribute('lang', path.startsWith('/ko/') ? 'ko' : 'en');
+    await expect(page.locator('h1')).toHaveCount(1);
+
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(() => {
+        const limit = document.documentElement.clientWidth;
+        const cut = [...document.querySelectorAll('main *, header *, footer *')].filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 1 && (r.right > limit + 1 || r.left < -1);
+        });
+        return {
+          scroll: document.documentElement.scrollWidth - limit,
+          cut: cut.map((el) => el.outerHTML.slice(0, 90)),
+        };
+      });
+      expect(overflow, `${width}px`).toEqual({ scroll: 0, cut: [] });
+      const axe = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target)}`),
+        `${width}px`,
+      ).toEqual([]);
+    }
+
+    for (const img of await page.locator('img').all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('Home → Games → 상세 흐름', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Explore our games' }).click();
+  await expect(page).toHaveURL(/\/games\/$/);
+  await page.getByRole('link', { name: /View game.*God’s Dilemma/ }).click();
+  await expect(page).toHaveURL(/\/games\/gods-dilemma\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('God’s Dilemma');
+  await expect(page.getByText('Example data, not a real release')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Play on CrazyGames' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Play on Google Play' })).toBeVisible();
+  await page.getByRole('link', { name: 'Support' }).click();
+  await expect(page).toHaveURL(/\/games\/gods-dilemma\/support\/$/);
+  await page.goBack();
+  await expect(page.getByText('Concept artwork')).toBeVisible();
+});
+
+test('언어 전환은 같은 페이지를 유지한다', async ({ page }) => {
+  await page.goto('/games/gods-dilemma/');
+  const header = page.getByRole('banner');
+  await header.getByRole('link', { name: '한국어' }).click();
+  await expect(page).toHaveURL(/\/ko\/games\/gods-dilemma\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('신의 딜레마');
+  await header.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(/localhost:\d+\/games\/gods-dilemma\/$/);
+});
+
+test('모바일 메뉴를 키보드로 쓴다', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/');
+  const summary = page.locator('[data-menu] summary');
+  const games = page.locator('[data-menu]').getByRole('link', { name: 'Games' });
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(summary).toBeFocused();
+  await expect(games).toBeHidden();
+  await page.keyboard.press('Enter');
+  await expect(games).toBeVisible();
+  const axe = await new AxeBuilder({ page }).analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press('Tab');
+  await expect(games).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(summary).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(games).toBeHidden();
+  await expect(summary).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/games\/$/);
+});
+
+test('연락 수단이 없으면 문의를 메뉴에서 숨긴다', async ({ page }) => {
+  for (const path of ['/', '/ko/', '/studio/', '/press/']) {
+    await page.goto(path);
+    await expect(page.locator('a[href$="/contact/"]')).toHaveCount(0);
+  }
+});
+
+test('본문 바로가기가 동작한다', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+});
+
+test('내부 링크가 모두 열리고 외부 링크는 예시 플랫폼뿐이며 미확정 메뉴는 없다', async ({
+  page,
+  request,
+}) => {
+  const links = new Set<string>();
+  for (const path of pages) {
+    await page.goto(path);
+    const hrefs = await page
+      .locator('a')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
+    hrefs.forEach((h) => links.add(h));
+    await expect(page.locator('form')).toHaveCount(0);
+  }
+  const stores = [
+    'https://www.crazygames.com/',
+    'https://play.google.com/store/games',
+    'https://store.steampowered.com/',
+  ];
+  for (const store of stores) expect(links).toContain(store);
+  for (const link of links) {
+    if (stores.includes(link)) continue;
+    if (link === '#main') continue;
+    expect(link).toMatch(/^\/(?!\/)/);
+    expect(link).not.toMatch(/^(\/ko)?\/(news|privacy|terms)\//);
+    expect((await request.get(link)).status(), link).toBe(200);
+  }
+  for (const hidden of ['/news/', '/privacy/', '/terms/', '/ko/news/']) {
+    expect((await request.get(hidden)).status(), hidden).toBe(404);
+  }
+});
+
+test('도메인 확정 전에는 색인을 막는다', async ({ page, request }) => {
+  await page.goto('/');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+});
+
+test('동작 줄이기 설정에서 전환 효과를 끈다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const property = await page
+    .getByRole('link', { name: 'Explore our games' })
+    .evaluate((el) => getComputedStyle(el).transitionProperty);
+  expect(property).toBe('none');
+});
+
+test('편집 화면은 빌드 결과에 들어가지 않는다', async ({ request }) => {
+  for (const path of ['/admin/', '/admin/index.html', '/admin/sveltia-cms.js']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});

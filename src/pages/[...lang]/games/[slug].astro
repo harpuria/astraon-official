@@ -1,0 +1,176 @@
+---
+import { Picture } from 'astro:assets';
+import ButtonLink from '../../../components/ButtonLink.astro';
+import GameStatus from '../../../components/GameStatus.astro';
+import NewsList from '../../../components/NewsList.astro';
+import SampleNote from '../../../components/SampleNote.astro';
+import { locales, ui } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  getGameDocs,
+  getGames,
+  getNews,
+  href,
+  langParam,
+  parseGameDoc,
+  platformNames,
+} from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const games = await getGames();
+  return locales.flatMap((lang) =>
+    games.map((game) => ({ params: { lang: langParam(lang), slug: game.id }, props: { lang, game } })),
+  );
+}
+const { lang, game } = Astro.props;
+const t = ui[lang].games;
+const { title, titleNote, summary, description, genre, status, cover, features, trailerUrl } = game.data;
+const platforms = game.data.platforms.filter((p) => p.public);
+const hasList = (await getGames()).length > 1;
+const docs = (await getGameDocs(game.id)).filter((doc) => parseGameDoc(doc).lang === lang);
+const news = (await getNews(lang)).filter((post) => post.data.game?.id === game.id).slice(0, 3);
+const storeLabel = status === 'released' ? t.playOn : t.viewOn;
+const screenshots = game.data.screenshots.filter((s) => s.public);
+const linkClass = 'inline-flex min-h-11 items-center font-bold underline underline-offset-4';
+---
+
+<BaseLayout
+  lang={lang}
+  title={title[lang]}
+  description={summary[lang]}
+  path={`/games/${game.id}/`}
+  image={cover.src}
+>
+  <article>
+    <div class="on-navy">
+      <div class="wrap section grid items-center gap-8 md:grid-cols-[2fr_3fr] lg:gap-14">
+        <div>
+          {hasList && (
+            <a
+              href={href(lang, '/games/')}
+              class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+            >
+              <span aria-hidden="true">←</span>
+              {t.all}
+            </a>
+          )}
+          <h1 class="mt-4 text-title">{title[lang]}</h1>
+          {titleNote?.[lang] && <p class="mt-2 text-sm text-star/75">{titleNote[lang]}</p>}
+          <GameStatus status={status} lang={lang} class="mt-4" />
+          {game.data.sample && <SampleNote lang={lang} class="mt-4" />}
+          <p class="mt-6 text-lg text-star/85">{summary[lang]}</p>
+          {platforms.length > 0 && (
+            <ul class="mt-8 flex flex-wrap gap-3">
+              {platforms.map(({ id, url }) => (
+                <li>
+                  <ButtonLink href={url} tone="outline">
+                    {storeLabel(platformNames[id])}
+                  </ButtonLink>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <figure>
+          <Picture
+            src={cover.src}
+            alt={cover.alt[lang]}
+            formats={['avif', 'webp']}
+            fallbackFormat="jpg"
+            widths={[400, 640, 960, 1280, 1672]}
+            sizes="(min-width: 1280px) 680px, (min-width: 768px) 58vw, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-auto w-full"
+          />
+          {cover.kind === 'concept' && (
+            <figcaption class="mt-2 text-sm text-star/75">{t.conceptArt}</figcaption>
+          )}
+        </figure>
+      </div>
+    </div>
+
+    <div class="wrap section grid gap-10 md:grid-cols-[2fr_3fr] lg:gap-14">
+      <dl class="grid content-start gap-5">
+        <div>
+          <dt class="text-sm text-muted">{t.genre}</dt>
+          <dd class="text-lg font-bold">{genre[lang]}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted">{t.status}</dt>
+          <dd class="text-lg font-bold">{t.statuses[status]}</dd>
+        </div>
+        {platforms.length > 0 && (
+          <div>
+            <dt class="text-sm text-muted">{t.platforms}</dt>
+            <dd class="text-lg font-bold">{platforms.map(({ id }) => platformNames[id]).join(', ')}</dd>
+          </div>
+        )}
+      </dl>
+      <div class="grid gap-10">
+        <section>
+          <h2 class="text-2xl">{t.about}</h2>
+          <p class="mt-4 max-w-2xl text-lg">{description[lang]}</p>
+          {trailerUrl && (
+            <a href={trailerUrl} rel="noopener noreferrer" class={linkClass}>
+              {t.trailer}
+            </a>
+          )}
+        </section>
+        {features.length > 0 && (
+          <section>
+            <h2 class="text-2xl">{t.features}</h2>
+            <ul class="mt-4 list-disc pl-5">
+              {features.map((feature) => (
+                <li>{feature[lang]}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {screenshots.length > 0 && (
+          <section>
+            <h2 class="text-2xl">{t.screenshots}</h2>
+            <div class="mt-4 grid gap-6 lg:grid-cols-2">
+              {screenshots.map((shot) => (
+                <figure>
+                  <Picture
+                    src={shot.src}
+                    alt={shot.alt[lang]}
+                    formats={['avif', 'webp']}
+                    fallbackFormat="jpg"
+                    widths={[400, 800]}
+                    sizes="(min-width: 1024px) 350px, 100vw"
+                    class="h-auto w-full"
+                  />
+                  {shot.kind === 'concept' && (
+                    <figcaption class="mt-2 text-sm text-muted">{t.conceptArt}</figcaption>
+                  )}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+        {news.length > 0 && (
+          <section>
+            <h2 class="mb-4 text-2xl">{t.relatedNews}</h2>
+            <NewsList posts={news} lang={lang} heading="h3" />
+          </section>
+        )}
+        {docs.length > 0 && (
+          <section>
+            <h2 class="text-2xl">{t.docs}</h2>
+            <ul class="mt-3 flex flex-wrap gap-x-8">
+              {docs.map((doc) => (
+                <li>
+                  <a href={href(lang, `/games/${game.id}/${parseGameDoc(doc).slug}/`)} class={linkClass}>
+                    {doc.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

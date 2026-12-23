@@ -1,0 +1,52 @@
+// 공개 배포 전 필수 확인 항목이 비어 있으면 실패한다.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { site } from '../src/config/site.ts';
+
+const labels = {
+  logo: '정식 로고 승인',
+  artwork: '이미지 사용 승인',
+  copy: 'EN/KO 문구 승인',
+  legal: '법적 문서 최종 검토 승인',
+} as const;
+
+const missing: string[] = [];
+if (!site.officialOrigin) missing.push('실제 도메인 (officialOrigin)');
+if (!Object.values(site.contacts).some(Boolean)) missing.push('공식 이메일 (contacts)');
+for (const [key, label] of Object.entries(labels)) {
+  if (!site.approvals[key as keyof typeof labels]) missing.push(`${label} (approvals.${key})`);
+}
+
+const games = 'src/content/games';
+for (const file of readdirSync(games).filter((name) => name.endsWith('.json'))) {
+  const game = JSON.parse(readFileSync(`${games}/${file}`, 'utf8'));
+  if (!game.published) continue;
+  if (game.sample) missing.push(`예시 게임이 공개 상태 (${games}/${file})`);
+  if (game.status === 'in-development') continue;
+  // 스토어 등록에는 게임별 지원·개인정보처리방침 URL이 필요하다.
+  for (const slug of ['support', 'privacy']) {
+    for (const lang of ['en', 'ko']) {
+      const doc = `src/content/game-docs/${lang}/${file.replace('.json', '')}-${slug}.md`;
+      const text = existsSync(doc) ? readFileSync(doc, 'utf8') : '';
+      if (!/^published: true$/m.test(text)) missing.push(`게임 필수 문서 없음 (${doc})`);
+      else if (!game.sample && /^sample: true$/m.test(text)) missing.push(`예시 문서가 공개 상태 (${doc})`);
+    }
+  }
+}
+
+for (const slug of ['privacy', 'terms']) {
+  for (const lang of ['en', 'ko']) {
+    const file = `src/content/legal/${slug}/${lang}.md`;
+    const text = readFileSync(file, 'utf8');
+    const blanks = text.match(/\{\{.+?\}\}/g)?.length ?? 0;
+    if (blanks > 0) missing.push(`빈칸 ${blanks}개 남음 (${file})`);
+    if (!/^published: true$/m.test(text)) missing.push(`법적 문서 비공개 상태 (${file})`);
+  }
+}
+
+if (missing.length > 0) {
+  console.error(
+    `공개 배포 불가: ${missing.length}개 항목 미확정\n${missing.map((m) => `- ${m}`).join('\n')}`,
+  );
+  process.exit(1);
+}
+console.log('공개 전 확인 항목이 모두 채워졌습니다.');

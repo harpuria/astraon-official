@@ -1,0 +1,37 @@
+{
+  "title": {
+    "en": "Example Space Game",
+    "ko": "예시 우주 게임"
+  },
+  "summary": {
+    "en": "Travel between floating islands and chart unknown planets.",
+    "ko": "떠 있는 섬을 오가며 미지의 행성을 탐사합니다."
+  },
+  "description": {
+    "en": "This entry shows how a PC game with a Steam page appears on the site. Replace it with a real game before launch.",
+    "ko": "Steam 페이지가 있는 PC 게임이 사이트에 어떻게 보이는지 확인하기 위한 예시입니다. 공개 전에 실제 게임으로 교체합니다."
+  },
+  "genre": {
+    "en": "Exploration simulation",
+    "ko": "탐험 시뮬레이션"
+  },
+  "status": "coming-soon",
+  "cover": {
+    "src": "../../assets/art/hero-space.png",
+    "alt": {
+      "en": "Pixel astronaut looking toward a golden ringed planet",
+      "ko": "황금빛 고리 행성을 바라보는 픽셀 우주비행사"
+    },
+    "kind": "concept"
+  },
+  "platforms": [
+    {
+      "id": "steam",
+      "url": "https://store.steampowered.com/",
+      "public": true
+    }
+  ],
+  "order": 2,
+  "sample": true,
+  "published": true
+}

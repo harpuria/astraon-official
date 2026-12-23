@@ -1,0 +1,30 @@
+{
+  "colors": {
+    "navy": "#111233",
+    "gold": "#FFCC42",
+    "violet": "#A18AFF",
+    "offWhite": "#F8F7F4",
+    "mutedText": "#55566B",
+    "border": "#DCDCE4"
+  },
+  "layout": {
+    "containerMaxPx": 1280,
+    "gutterMobilePx": 20,
+    "gutterTabletPx": 24,
+    "gutterDesktopPx": 48,
+    "sectionPaddingMobilePx": 48,
+    "sectionPaddingDesktopPx": 80,
+    "headerDesktopPx": 80,
+    "headerMobilePx": 64
+  },
+  "spacingPx": [4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96],
+  "radiiPx": {"button": 4, "card": 4, "image": 0},
+  "typography": {
+    "headingFamily": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "bodyFamily": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "heroSize": "clamp(2.25rem, 5.5vw, 4.75rem)",
+    "bodySize": "1rem",
+    "bodyLineHeight": 1.6
+  },
+  "interaction": {"minTapTargetPx": 44, "motionDurationMs": 200}
+}

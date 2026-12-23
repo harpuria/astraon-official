@@ -1,0 +1,48 @@
+---
+import { render } from 'astro:content';
+import { locales, ui } from '../../../i18n/ui';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getGames, getNews, href, langParam, parseDocId } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = (await Promise.all(locales.map(getNews))).flat();
+  return posts.map((post) => {
+    const { slug, lang } = parseDocId(post);
+    const available = posts
+      .map(parseDocId)
+      .filter((p) => p.slug === slug)
+      .map((p) => p.lang);
+    return { params: { lang: langParam(lang), slug }, props: { lang, slug, post, available } };
+  });
+}
+const { lang, slug, post, available } = Astro.props;
+const { title, excerpt, publishedAt } = post.data;
+const game = (await getGames()).find((g) => g.id === post.data.game?.id);
+const { Content } = await render(post);
+---
+
+<BaseLayout lang={lang} title={title} description={excerpt} path={`/news/${slug}/`} available={available}>
+  <article class="wrap pt-10 pb-16 lg:pt-16">
+    <a
+      href={href(lang, '/news/')}
+      class="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+    >
+      {ui[lang].news.all}
+    </a>
+    <h1 class="mt-4 max-w-4xl text-title">{title}</h1>
+    <time datetime={publishedAt.toISOString().slice(0, 10)} class="mt-4 mb-10 block text-muted">
+      {new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(publishedAt)}
+    </time>
+    <div class="prose">
+      <Content />
+    </div>
+    {game && (
+      <a
+        href={href(lang, `/games/${game.id}/`)}
+        class="mt-10 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+      >
+        {game.data.title[lang]}
+      </a>
+    )}
+  </article>
+</BaseLayout>
