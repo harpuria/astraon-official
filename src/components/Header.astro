@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/wordmark-light.png';
 import { ui, type Locale } from '../i18n/ui';
-import { getGamesHref, getNews, hasContact, href, otherLocale } from '../lib/content';
+import { getGames, getNews, hasContact, href, otherLocale, sectionHref } from '../lib/content';
 
 interface Props {
   lang: Locale;
@@ -10,24 +10,32 @@ interface Props {
 }
 const { lang, switchHref } = Astro.props;
 const t = ui[lang];
-const gamesHref = await getGamesHref(lang);
+const hasGames = (await getGames()).length > 0;
 const hasNews = (await getNews(lang)).length > 0;
-const links = [
-  ...(gamesHref ? [{ url: gamesHref, label: t.nav.games }] : []),
-  { url: href(lang, '/studio/'), label: t.nav.studio },
-  ...(hasNews ? [{ url: href(lang, '/news/'), label: t.nav.news }] : []),
+const links: { url: string; label: string; within?: string }[] = [
+  ...(hasGames
+    ? [{ url: sectionHref(lang, 'games'), label: t.nav.games, within: href(lang, '/games/') }]
+    : []),
+  { url: sectionHref(lang, 'studio'), label: t.nav.studio },
+  ...(hasNews ? [{ url: href(lang, '/news/'), label: t.nav.news, within: href(lang, '/news/') }] : []),
 ];
-// 연락 수단이 확정되기 전에는 메뉴에서 숨긴다. /contact/ 주소는 유지된다.
-const contact = hasContact && { url: href(lang, '/contact/'), label: t.nav.contact };
+// 연락 수단이 확정되기 전에는 메뉴와 첫 페이지에서 숨긴다.
+const contact = hasContact && { url: sectionHref(lang, 'contact'), label: t.nav.contact };
 const { pathname } = Astro.url;
-const current = (url: string) =>
-  pathname === url ? ('page' as const) : pathname.startsWith(url) ? ('true' as const) : undefined;
+const current = (url?: string) =>
+  !url
+    ? undefined
+    : pathname === url
+      ? ('page' as const)
+      : pathname.startsWith(url)
+        ? ('true' as const)
+        : undefined;
 const other = otherLocale(lang);
 const linkClass =
   'inline-flex min-h-11 items-center font-bold decoration-gold decoration-3 underline-offset-8 hover:underline aria-[current]:underline';
 ---
 
-<header class="relative z-10">
+<header class="sticky top-0 z-10 bg-star">
   <div class="wrap flex h-16 items-center justify-between gap-6 lg:h-20">
     <a href={href(lang)} class="shrink-0" aria-current={current(href(lang)) === 'page' ? 'page' : undefined}>
       <Image
@@ -42,9 +50,9 @@ const linkClass =
 
     <nav aria-label={t.mainNav} class="hidden flex-1 items-center justify-end gap-8 md:flex">
       <ul class="flex flex-1 justify-center gap-10">
-        {links.map(({ url, label }) => (
+        {links.map(({ url, label, within }) => (
           <li>
-            <a href={url} class={linkClass} aria-current={current(url)}>
+            <a href={url} class={linkClass} aria-current={current(within)}>
               {label}
             </a>
           </li>
@@ -56,8 +64,7 @@ const linkClass =
       {contact && (
         <a
           href={contact.url}
-          aria-current={current(contact.url)}
-          class="inline-flex min-h-11 items-center rounded-ui border-2 border-navy px-5 font-bold transition-colors hover:bg-navy hover:text-star aria-[current]:bg-navy aria-[current]:text-star"
+          class="inline-flex min-h-11 items-center rounded-ui border-2 border-navy px-5 font-bold transition-colors hover:bg-navy hover:text-star"
         >
           {contact.label}
         </a>
@@ -74,13 +81,15 @@ const linkClass =
       </summary>
       <nav aria-label={t.mainNav} class="absolute inset-x-0 top-full border-y border-line bg-star shadow-lg">
         <ul class="wrap py-3">
-          {[...links, ...(contact ? [contact] : [])].map(({ url, label }) => (
-            <li>
-              <a href={url} class={`${linkClass} w-full text-lg`} aria-current={current(url)}>
-                {label}
-              </a>
-            </li>
-          ))}
+          {[...links, ...(contact ? [{ ...contact, within: undefined }] : [])].map(
+            ({ url, label, within }) => (
+              <li>
+                <a href={url} class={`${linkClass} w-full text-lg`} aria-current={current(within)}>
+                  {label}
+                </a>
+              </li>
+            ),
+          )}
           <li class="mt-2 border-t border-line pt-2">
             <a
               data-switch-language
@@ -108,6 +117,10 @@ const linkClass =
     });
     document.addEventListener('click', (event) => {
       if (!menu.contains(event.target as Node)) menu.open = false;
+    });
+    // 같은 페이지 안으로 이동하면 화면이 바뀌지 않으므로 직접 닫는다.
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) menu.open = false;
     });
     menu.addEventListener('focusout', (event) => {
       if (event.relatedTarget && !menu.contains(event.relatedTarget as Node)) menu.open = false;

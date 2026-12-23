@@ -307,7 +307,6 @@ export const cmsConfig: CmsConfig = {
     copy('games', '게임 목록 문구', 'view_list', [text('heading', '제목'), text('subheading', '소개문')]),
     copy('studio', '스튜디오 문구', 'groups', [
       text('heading', '큰 제목'),
-      paragraph('short', '한 줄 소개 (홈에도 표시)'),
       paragraph('body', '스튜디오 소개'),
       text('makeHeading', '만드는 게임 제목'),
       paragraph('make', '만드는 게임 소개'),
@@ -325,7 +324,6 @@ export const cmsConfig: CmsConfig = {
     copy('contact', '문의 문구', 'mail', [
       text('heading', '제목'),
       paragraph('body', '안내문'),
-      paragraph('pending', '연락처가 없을 때 안내'),
       text('pendingShort', '연락처가 없을 때 짧은 안내'),
     ]),
     copy('press', '프레스 키트 문구', 'folder_zip', [

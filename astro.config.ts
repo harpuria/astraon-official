@@ -14,7 +14,12 @@ export default defineConfig({
   integrations: [
     cms(),
     ...(site.officialOrigin
-      ? [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', ko: 'ko' } } })]
+      ? [
+          sitemap({
+            filter: (page) => !/\/(studio|games|contact)\/$/.test(page),
+            i18n: { defaultLocale: 'en', locales: { en: 'en', ko: 'ko' } },
+          }),
+        ]
       : []),
   ],
   i18n: {

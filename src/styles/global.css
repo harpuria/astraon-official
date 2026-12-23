@@ -22,6 +22,8 @@
 
 @layer base {
   html {
+    /* 고정된 상단 메뉴가 이동한 위치를 가리지 않게 한다. */
+    scroll-padding-top: 5rem;
     background: var(--color-star);
     color: var(--color-navy);
     line-height: 1.6;
@@ -31,20 +33,27 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
-  :lang(ko):is(h1, h2, h3) {
+  :lang(ko):is(h1, h2, h3, h4) {
     line-height: 1.25;
   }
 
   :focus-visible {
     outline: 3px solid var(--focus, var(--color-navy));
     outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 

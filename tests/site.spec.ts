@@ -3,7 +3,6 @@ import { expect, test } from '@playwright/test';
 
 const paths = [
   '/',
-  '/games/',
   '/games/gods-dilemma/',
   '/games/gods-dilemma/support/',
   '/privacy/',
@@ -11,9 +10,7 @@ const paths = [
   '/games/gods-dilemma/account-deletion/',
   '/games/example-space-game/',
   '/games/example-space-game/support/',
-  '/studio/',
   '/press/',
-  '/contact/',
 ];
 const pages = [...paths, ...paths.map((p) => `/ko${p}`), '/missing-page/'];
 const widths = [320, 375, 768, 1024, 1440];
@@ -65,7 +62,7 @@ for (const path of pages) {
 test('Home → Games → 상세 흐름', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Explore our games' }).click();
-  await expect(page).toHaveURL(/\/games\/$/);
+  await expect(page).toHaveURL(/:\d+\/#games$/);
   await page.getByRole('link', { name: /View game.*God’s Dilemma/ }).click();
   await expect(page).toHaveURL(/\/games\/gods-dilemma\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('God’s Dilemma');
@@ -114,13 +111,14 @@ test('모바일 메뉴를 키보드로 쓴다', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/games\/$/);
+  await expect(page).toHaveURL(/:\d+\/#games$/);
+  await expect(games).toBeHidden();
 });
 
 test('연락 수단이 없으면 문의를 메뉴에서 숨긴다', async ({ page }) => {
-  for (const path of ['/', '/ko/', '/studio/', '/press/']) {
+  for (const path of ['/', '/ko/', '/press/']) {
     await page.goto(path);
-    await expect(page.locator('a[href$="/contact/"]')).toHaveCount(0);
+    await expect(page.locator('a[href$="contact"], #contact')).toHaveCount(0);
   }
 });
 
@@ -208,8 +206,8 @@ test.describe('첫 화면 언어', () => {
   test.describe('한국어 브라우저', () => {
     test.use({ locale: 'ko-KR' });
     test('직접 고른 영어를 기억하고 다른 페이지 주소는 바꾸지 않는다', async ({ page }) => {
-      await page.goto('/studio/');
-      await expect(page).toHaveURL(/:\d+\/studio\/$/);
+      await page.goto('/press/');
+      await expect(page).toHaveURL(/:\d+\/press\/$/);
       await page.getByRole('banner').getByRole('link', { name: 'Astraon home' }).click();
       await expect(page).toHaveURL(/:\d+\/$/);
 
@@ -257,5 +255,33 @@ test('사업자 정보를 푸터와 법적 문서에 언어에 맞게 표시한�
       }
     }
     await expect(page.getByRole('main')).toContainText(officer);
+  }
+});
+
+test('메뉴와 옛 주소가 첫 페이지의 해당 위치로 간다', async ({ page }) => {
+  for (const [home, games, studio] of [
+    ['/', 'Games', 'Studio'],
+    ['/ko/', '게임', '스튜디오'],
+  ] as const) {
+    for (const [id, name] of [
+      ['games', games],
+      ['studio', studio],
+    ] as const) {
+      for (const from of [home, `${home}terms/`]) {
+        await page.goto(from);
+        await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`:\\d+${home}#${id}$`));
+        await expect(page.locator(`#${id} h2`)).toBeInViewport({ ratio: 1 });
+      }
+      await page.goto(`${home}${id}/`);
+      await expect(page).toHaveURL(new RegExp(`:\\d+${home}#${id}$`));
+      await expect(page.locator(`#${id} h2`)).toBeInViewport({ ratio: 1 });
+      // 상단 메뉴가 제목을 가리지 않는다.
+      const top = await page.locator(`#${id} h2`).evaluate((el) => el.getBoundingClientRect().top);
+      const bar = await page.getByRole('banner').evaluate((el) => el.getBoundingClientRect().bottom);
+      expect(top).toBeGreaterThanOrEqual(bar);
+    }
+    await page.goto(`${home}contact/`);
+    await expect(page).toHaveURL(new RegExp(`:\\d+${home}$`));
   }
 });

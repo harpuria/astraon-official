@@ -1,0 +1,28 @@
+---
+import { ui } from '../../i18n/ui';
+import { getGames, hasContact, href, localePaths, sectionHref, sections } from '../../lib/content';
+
+// 첫 페이지로 합친 옛 주소(/studio/, /games/, /contact/)를 해당 위치로 보낸다.
+export const getStaticPaths = () =>
+  localePaths().flatMap(({ params, props }) =>
+    sections.map((section) => ({ params: { ...params, section }, props: { ...props, section } })),
+  );
+const { lang, section } = Astro.props;
+const shown = { games: (await getGames()).length > 0, studio: true, contact: hasContact }[section];
+const target = shown ? sectionHref(lang, section) : href(lang);
+const t = ui[lang];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.siteName}</title>
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+  </head>
+  <body>
+    <a href={target}>{t.siteName}</a>
+  </body>
+</html>

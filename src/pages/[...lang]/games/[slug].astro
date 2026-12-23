@@ -16,6 +16,7 @@ import {
   parseDocId,
   parseGameDoc,
   platformNames,
+  sectionHref,
 } from '../../../lib/content';
 
 export async function getStaticPaths() {
@@ -60,7 +61,7 @@ const linkClass = 'inline-flex min-h-11 items-center font-bold underline underli
         <div>
           {hasList && (
             <a
-              href={href(lang, '/games/')}
+              href={sectionHref(lang, 'games')}
               class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
             >
               <span aria-hidden="true">←</span>

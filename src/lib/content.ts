@@ -47,12 +47,9 @@ export const platformNames = {
   steam: 'Steam',
 } as const;
 
-/** 게임 메뉴가 향할 주소. 0개면 없음, 1개면 상세, 2개부터 목록. */
-export async function getGamesHref(lang: Locale) {
-  const games = await getGames();
-  if (games.length === 0) return undefined;
-  return href(lang, games.length === 1 ? `/games/${games[0]!.id}/` : '/games/');
-}
+/** 첫 페이지 안에서 메뉴로 이동하는 위치 */
+export const sections = ['games', 'studio', 'contact'] as const;
+export const sectionHref = (lang: Locale, section: (typeof sections)[number]) => `${href(lang)}#${section}`;
 
 export const hasContact = Object.values(site.contacts).some(Boolean);
 
