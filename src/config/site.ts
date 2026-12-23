@@ -9,6 +9,14 @@ const schema = z.object({
     business: z.email().nullable(),
     support: z.email().nullable(),
   }),
+  operator: z.object({
+    name: z.string(),
+    representative: z.string(),
+    registrationNumber: z.string().regex(/^\d{3}-\d{2}-\d{5}$/),
+    mailOrderNumber: z.string().nullable(),
+    address: z.string().nullable(),
+    phone: z.string().nullable(),
+  }),
   socials: z.array(z.object({ label: z.string(), url: httpsUrl })),
   approvals: z.object({
     logo: z.boolean(),
@@ -29,6 +37,15 @@ export const site = schema.parse({
     general: null,
     business: null,
     support: null,
+  },
+  // 푸터와 법적 문서에 표시하는 사업자 정보
+  operator: {
+    name: '아스트라온',
+    representative: '윤홍훈',
+    registrationNumber: '823-54-01083',
+    mailOrderNumber: null,
+    address: null,
+    phone: null,
   },
   socials: [],
   approvals: {

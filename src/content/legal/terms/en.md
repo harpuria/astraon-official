@@ -3,8 +3,7 @@ title: Terms of Use
 description: The terms that apply to all Astraon games and the Astraon website.
 published: true
 pending:
-  - 운영자의 정식 명칭
-  - 대표자, 주소, 전화번호, 사업자등록번호, 통신판매업 신고번호
+  - 주소, 전화번호, 통신판매업 신고번호
   - 공식 이메일
   - 준거법(대한민국) 확인
   - 시행일
@@ -162,6 +161,6 @@ These terms are governed by the laws of the Republic of Korea. You keep any righ
 
 If you have a dispute with us, please contact us first through the channel below. In Korea, you may also seek help from the Content Dispute Resolution Committee (kcdrc.kr, 1588-2594) or the 1372 Consumer Counseling Center (ccn.go.kr, 1372). Lawsuits may be filed with the court that has jurisdiction under applicable law.
 
-## 20. Contact
+## 20. Operator information and contact
 
 Send questions about these terms, refund requests and appeals through the contact channel below.

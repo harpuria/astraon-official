@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/wordmark-dark.png';
+import OperatorInfo from './OperatorInfo.astro';
 import { site } from '../config/site';
 import { ui, type Locale } from '../i18n/ui';
 import { getGamesHref, getLegal, getNews, hasContact, href, otherLocale, parseDocId } from '../lib/content';
@@ -31,7 +32,8 @@ const linkClass = 'inline-flex min-h-11 items-center underline-offset-4 hover:un
     <div>
       {/* 원본 배경이 불투명 네이비라서 lighten 합성으로 푸터 색과 이어지게 한다. */}
       <Image src={logo} alt={t.siteName} width={160} densities={[1, 2, 3]} class="mix-blend-lighten" />
-      <p class="mt-4 text-sm text-star/75">
+      <OperatorInfo lang={lang} class="mt-4 text-sm text-star/75" />
+      <p class="mt-2 text-sm text-star/75">
         © {new Date().getFullYear()} {t.siteName}
       </p>
     </div>

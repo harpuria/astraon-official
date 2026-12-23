@@ -242,3 +242,14 @@ test('공용 방침과 약관은 푸터와 게임 상세에서 열린다', async
     }
   }
 });
+
+test('사업자 정보를 푸터와 약관에 표시한다', async ({ page }) => {
+  for (const path of ['/terms/', '/ko/terms/']) {
+    await page.goto(path);
+    for (const area of ['contentinfo', 'main'] as const) {
+      for (const value of ['아스트라온', '윤홍훈', '823-54-01083']) {
+        await expect(page.getByRole(area).getByRole('definition').filter({ hasText: value })).toBeVisible();
+      }
+    }
+  }
+});

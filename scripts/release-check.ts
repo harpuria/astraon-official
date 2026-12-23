@@ -12,6 +12,14 @@ const labels = {
 const missing: string[] = [];
 if (!site.officialOrigin) missing.push('실제 도메인 (officialOrigin)');
 if (!Object.values(site.contacts).some(Boolean)) missing.push('공식 이메일 (contacts)');
+const operatorLabels = {
+  address: '사업장 주소',
+  phone: '전화번호',
+  mailOrderNumber: '통신판매업 신고번호',
+} as const;
+for (const [key, label] of Object.entries(operatorLabels)) {
+  if (!site.operator[key as keyof typeof operatorLabels]) missing.push(`${label} (operator.${key})`);
+}
 for (const [key, label] of Object.entries(labels)) {
   if (!site.approvals[key as keyof typeof labels]) missing.push(`${label} (approvals.${key})`);
 }

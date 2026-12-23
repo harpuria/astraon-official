@@ -69,6 +69,14 @@ const en = {
     download: 'Download PNG',
     contact: 'Press contact',
   },
+  operator: {
+    name: 'Business name',
+    representative: 'Representative',
+    registrationNumber: 'Business registration no.',
+    mailOrderNumber: 'Mail-order business no.',
+    address: 'Address',
+    phone: 'Phone',
+  },
   legal: {
     notInForce:
       'Not in effect yet. We will announce the effective date on this page before our first game launches.',
@@ -136,6 +144,14 @@ const ko: typeof en = {
     games: '게임',
     download: 'PNG 내려받기',
     contact: '언론 및 제휴 문의',
+  },
+  operator: {
+    name: '상호',
+    representative: '대표자',
+    registrationNumber: '사업자등록번호',
+    mailOrderNumber: '통신판매업 신고번호',
+    address: '주소',
+    phone: '전화번호',
   },
   legal: { notInForce: '아직 시행 전입니다. 첫 게임을 출시하기 전에 이 페이지에서 시행일을 알립니다.' },
   news: { heading: '소식', all: '전체 소식' },

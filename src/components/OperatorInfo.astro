@@ -1,0 +1,26 @@
+---
+import { site } from '../config/site';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  class?: string;
+}
+const { lang, class: className } = Astro.props;
+const { operator } = site;
+const labels = ui[lang].operator;
+// 정해지지 않은 항목은 표시하지 않는다.
+const items = (Object.keys(labels) as (keyof typeof labels)[]).flatMap((key) => {
+  const value = operator[key];
+  return value ? [{ label: labels[key], value }] : [];
+});
+---
+
+<dl class:list={['flex flex-wrap gap-x-5 gap-y-1', className]}>
+  {items.map(({ label, value }) => (
+    <div class="flex gap-1.5">
+      <dt>{label}</dt>
+      <dd lang={/[가-힣]/.test(value) ? 'ko' : undefined}>{value}</dd>
+    </div>
+  ))}
+</dl>
