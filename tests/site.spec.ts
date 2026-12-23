@@ -6,12 +6,11 @@ const paths = [
   '/games/',
   '/games/gods-dilemma/',
   '/games/gods-dilemma/support/',
-  '/games/gods-dilemma/privacy/',
-  '/games/gods-dilemma/terms/',
+  '/privacy/',
+  '/terms/',
   '/games/gods-dilemma/account-deletion/',
   '/games/example-space-game/',
   '/games/example-space-game/support/',
-  '/games/example-space-game/privacy/',
   '/studio/',
   '/press/',
   '/contact/',
@@ -150,16 +149,18 @@ test('내부 링크가 모두 열리고 외부 링크는 예시 플랫폼뿐이�
     'https://www.crazygames.com/',
     'https://play.google.com/store/games',
     'https://store.steampowered.com/',
+    // 개인정보 처리방침에서 안내하는 호스팅 업체의 방침
+    'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
   ];
   for (const store of stores) expect(links).toContain(store);
   for (const link of links) {
     if (stores.includes(link)) continue;
     if (link === '#main') continue;
     expect(link).toMatch(/^\/(?!\/)/);
-    expect(link).not.toMatch(/^(\/ko)?\/(news|privacy|terms)\//);
+    expect(link).not.toMatch(/^(\/ko)?\/news\//);
     expect((await request.get(link)).status(), link).toBe(200);
   }
-  for (const hidden of ['/news/', '/privacy/', '/terms/', '/ko/news/']) {
+  for (const hidden of ['/news/', '/ko/news/']) {
     expect((await request.get(hidden)).status(), hidden).toBe(404);
   }
 });
@@ -220,4 +221,24 @@ test.describe('첫 화면 언어', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     });
   });
+});
+
+test('공용 방침과 약관은 푸터와 게임 상세에서 열린다', async ({ page }) => {
+  for (const [home, slug, name] of [
+    ['/', 'privacy', 'Privacy Policy'],
+    ['/', 'terms', 'Terms of Use'],
+    ['/ko/', 'privacy', '개인정보 처리방침'],
+    ['/ko/', 'terms', '이용약관'],
+  ] as const) {
+    for (const [from, area] of [
+      [home, 'contentinfo'],
+      [`${home}games/gods-dilemma/`, 'main'],
+    ] as const) {
+      await page.goto(from);
+      await page.getByRole(area).getByRole('link', { name }).click();
+      await expect(page).toHaveURL(new RegExp(`:\\d+${home}${slug}/$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+      await expect(page.locator('main')).not.toContainText('{{');
+    }
+  }
 });

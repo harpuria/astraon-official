@@ -64,6 +64,8 @@ const legal = defineCollection({
     title: z.string(),
     description: z.string(),
     published: z.boolean(),
+    /** 시행 전에 정해야 할 항목. 남아 있으면 페이지에 '시행 전'으로 표시되고 release:check가 실패한다. */
+    pending: z.array(z.string()).default([]),
   }),
 });
 

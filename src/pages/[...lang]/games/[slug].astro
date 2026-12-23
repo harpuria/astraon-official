@@ -9,9 +9,11 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import {
   getGameDocs,
   getGames,
+  getLegal,
   getNews,
   href,
   langParam,
+  parseDocId,
   parseGameDoc,
   platformNames,
 } from '../../../lib/content';
@@ -28,6 +30,17 @@ const { title, titleNote, summary, description, genre, status, cover, features, 
 const platforms = game.data.platforms.filter((p) => p.public);
 const hasList = (await getGames()).length > 1;
 const docs = (await getGameDocs(game.id)).filter((doc) => parseGameDoc(doc).lang === lang);
+// 게임 전용 문서가 없으면 모든 게임에 함께 적용되는 방침과 약관으로 연결한다.
+const shared = (await getLegal(lang))
+  .map((doc) => ({ slug: parseDocId(doc).slug, title: doc.data.title }))
+  .filter(({ slug }) => !docs.some((d) => d.data.type === slug));
+const docLinks = [
+  ...docs.map((doc) => ({
+    url: `/games/${game.id}/${parseGameDoc(doc).slug}/`,
+    title: doc.data.title,
+  })),
+  ...shared.map(({ slug, title }) => ({ url: `/${slug}/`, title })),
+];
 const news = (await getNews(lang)).filter((post) => post.data.game?.id === game.id).slice(0, 3);
 const storeLabel = status === 'released' ? t.playOn : t.viewOn;
 const screenshots = game.data.screenshots.filter((s) => s.public);
@@ -156,14 +169,14 @@ const linkClass = 'inline-flex min-h-11 items-center font-bold underline underli
             <NewsList posts={news} lang={lang} heading="h3" />
           </section>
         )}
-        {docs.length > 0 && (
+        {docLinks.length > 0 && (
           <section>
             <h2 class="text-2xl">{t.docs}</h2>
             <ul class="mt-3 flex flex-wrap gap-x-8">
-              {docs.map((doc) => (
+              {docLinks.map(({ url, title }) => (
                 <li>
-                  <a href={href(lang, `/games/${game.id}/${parseGameDoc(doc).slug}/`)} class={linkClass}>
-                    {doc.data.title}
+                  <a href={href(lang, url)} class={linkClass}>
+                    {title}
                   </a>
                 </li>
               ))}

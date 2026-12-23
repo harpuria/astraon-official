@@ -69,6 +69,10 @@ const en = {
     download: 'Download PNG',
     contact: 'Press contact',
   },
+  legal: {
+    notInForce:
+      'Not in effect yet. We will announce the effective date on this page before our first game launches.',
+  },
   news: { heading: 'News', all: 'All news' },
   notFound: {
     title: 'Page not found',
@@ -133,6 +137,7 @@ const ko: typeof en = {
     download: 'PNG 내려받기',
     contact: '언론 및 제휴 문의',
   },
+  legal: { notInForce: '아직 시행 전입니다. 첫 게임을 출시하기 전에 이 페이지에서 시행일을 알립니다.' },
   news: { heading: '소식', all: '전체 소식' },
   notFound: {
     title: '페이지를 찾을 수 없습니다',

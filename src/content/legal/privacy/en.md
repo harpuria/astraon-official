@@ -1,142 +1,140 @@
 ---
 title: Privacy Policy
-description: How Astraon games and the Astraon website handle personal information.
-published: false
+description: The privacy policy that applies to all Astraon games and the Astraon website.
+published: true
+pending:
+  - 운영자의 정식 명칭
+  - 개인정보 보호책임자와 이메일
+  - 게임별 위탁, 국외 이전, 광고 업체
+  - 시행일
 ---
 
-{{Operator name}} ("Astraon", "we") respects your privacy and follows the data protection laws that apply to us, including Korea's Personal Information Protection Act. This policy covers our games, website and player support (the "Services").
+Astraon ("we") protects your personal information and follows the data protection laws that apply to us, including Korea's Personal Information Protection Act (PIPA).
 
-Each game may handle different information. If a game has its own privacy policy, that policy takes priority for that game.
+## 1. Scope
 
-## 1. Information we handle
+This policy applies to all Astraon games, our website and player support (the "Services"). It explains what information we handle and why, when we delete it, and the rights you have.
 
-We handle only the items below that are needed for the games and features you use.
+Games offer different features, so we handle only the items below that a game needs. If a game needs separate notices, its page has its own policy, which takes priority for that game.
 
-**Information you give us**
+## 2. Information we handle
 
-- **Account:** Nickname, email address and the identifier of any platform account you link
-- **Player support:** Email address, message and attachments
-- **Events:** Details needed for entry and prize delivery. We list these for each event.
+**Information needed to play**
 
-**Information created when you play**
+| Type             | Items                                                    | Legal basis            |
+| ---------------- | -------------------------------------------------------- | ---------------------- |
+| Playing a game   | Game account identifier, nickname, progress              | Contract (Art. 15(1)4) |
+| Linked platforms | Identifier, nickname and profile picture of your account | Consent (Art. 15(1)1)  |
 
-- **Gameplay:** Game account identifier, progress, login records and in-game activity
-- **Device and connection:** Device model, operating system, language, country, IP address, app version and error logs
-- **Advertising:** Advertising identifier (Android advertising ID, Apple IDFA), ad views and clicks
+**Information we handle when needed**
 
-**Information from platforms and partners**
+| Type                  | Items                                                                      | Legal basis            |
+| --------------------- | -------------------------------------------------------------------------- | ---------------------- |
+| Purchases and refunds | Item, amount, date, order number, refund history                           | Contract (Art. 15(1)4) |
+| Player support        | Email address, game account identifier, device model, message              | Contract (Art. 15(1)4) |
+| Events and prizes     | Name, contact details, delivery address. We list these for each event.     | Consent (Art. 15(1)1)  |
+| Personalized ads      | Advertising identifier (Android advertising ID, IDFA), ad views and clicks | Consent (Art. 15(1)1)  |
 
-- **Purchases:** Item, amount, date, order number and refund history. App stores or payment companies handle payment details such as card numbers. We do not receive them.
-- **Sign-in:** The identifier and profile information of a platform account you agree to link
+App stores or payment companies handle payment details such as card numbers. We do not receive them.
 
-**Website**
+**Information created automatically**
 
-This website has no accounts, payments or contact forms. Our hosting provider may automatically record IP addresses, browser information and access times to keep the website secure and reliable.
+- **Usage records:** Access times, service usage, abuse records and error logs
+- **Device information:** Device model, operating system, language, country, IP address and app version
 
-## 2. Why we use it and our legal basis
+The articles listed above are from PIPA.
 
-- **Providing our games (contract):** Managing accounts, saving progress, verifying purchases, delivering items, refunds and player support
-- **Keeping our Services safe (legitimate interests):** Preventing cheating and hacking, fixing errors and enforcing our terms
-- **Improving our Services (legitimate interests or consent):** Analyzing usage, balancing games and developing features
-- **Personalized ads and marketing (consent):** Personalized ads, event news and promotional push notifications
-- **Legal obligations:** Keeping transaction records and responding to lawful requests
+## 3. How we collect it
 
-Where consent is required, we ask for it first. You can use the basic features of a game without agreeing to optional items.
+We collect information created when you use our games and website, information you enter for support or events, and information from platforms you agree to link.
 
-## 3. How long we keep it
+## 4. Why we use it
 
-We keep personal information until its purpose is fulfilled. Account information and gameplay records are kept until you delete your account. Support records are kept for {{inquiry retention period}} after your inquiry is resolved. Website access logs are kept for {{access log retention period}}.
+- **Providing games:** Identifying accounts, saving progress, rankings and friend features, delivering purchases, notifications
+- **Keeping our Services safe:** Preventing cheating and hacking, enforcing our terms, keeping records to resolve disputes
+- **Player support:** Answering inquiries, handling refunds, sending notices
+- **Improving our Services:** Analyzing usage, fixing errors, developing features
+- **Ads and events:** Showing ads and measuring results, running events, sending news to players who agreed to it
 
-To prevent abuse, we may keep records of account restrictions for {{abuse record retention period}} after an account is deleted.
+## 5. Service providers and international transfers
 
-Korean law requires us to keep the following records separately, where they apply:
+We use outside companies only as far as our work requires. Our contracts require them to protect personal information, and we supervise how they handle it. We currently use the following company.
 
-- **Labeling and advertising records:** 6 months (E-Commerce Act)
-- **Contract and withdrawal records:** 5 years (E-Commerce Act)
-- **Payment and supply records:** 5 years (E-Commerce Act)
-- **Consumer complaint and dispute records:** 3 years (E-Commerce Act)
-- **Service access records:** 3 months (Protection of Communications Secrets Act)
+| Company      | Work and items                                           | Country and time                          |
+| ------------ | -------------------------------------------------------- | ----------------------------------------- |
+| GitHub, Inc. | Website hosting. IP address and access logs for security | United States. When you visit the website |
 
-## 4. How we delete it
+See the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) for its retention periods and contact details. If you do not want this transfer, you can stop using the website.
 
-We delete personal information without delay once the retention period ends or its purpose is fulfilled. Electronic files are deleted so that they cannot be recovered, and paper documents are shredded or incinerated. Information we must keep by law is stored separately and used only for that purpose.
+Before we use a company for game servers, player support, advertising or analytics, we will list its name, its work, the items and country involved, the retention period and how to refuse here. We will ask for your consent first where a transfer requires it.
 
-## 5. Sharing with third parties
+## 6. Retention and deletion
 
-We do not provide personal information to third parties without your consent, except where the law specifically allows it, where authorities make a lawful request, or where it is necessary to prevent an imminent danger to someone's life or safety.
+We delete personal information without delay when you delete your account or its purpose is fulfilled. Electronic files are deleted so that they cannot be recovered, and paper documents are shredded or incinerated.
 
-In games with social features, other players may see your nickname, ranking and chat messages.
+Records that Korean law requires us to keep are stored separately for the periods below and used only for that purpose.
 
-- **Recipient, purpose, items and retention period:** {{third-party sharing details, or "None"}}
+| Records                          | Period   | Law                                      |
+| -------------------------------- | -------- | ---------------------------------------- |
+| Labeling and advertising         | 6 months | E-Commerce Act                           |
+| Contracts and withdrawals        | 5 years  | E-Commerce Act                           |
+| Payments and supply of goods     | 5 years  | E-Commerce Act                           |
+| Consumer complaints and disputes | 3 years  | E-Commerce Act                           |
+| Service access records           | 3 months | Protection of Communications Secrets Act |
 
-## 6. Service providers
+## 7. Sharing with third parties
 
-The companies below help us run our Services. Our contracts require them to protect personal information, and we supervise how they handle it.
+We do not provide personal information to third parties without your consent, except where the law specifically allows it. We may provide the information required when investigators request it through the procedure set by law.
 
-- **Website hosting:** {{hosting provider}}
-- **Email and player support:** {{email provider}}
-- **Game servers and data storage:** {{game server provider, or "None"}}
-- **Usage and error analysis:** {{analytics provider, or "None"}}
+We do not currently provide personal information to any third party. If this changes, we will tell you the recipient, purpose, items and retention period in advance and ask for your consent.
 
-## 7. International transfers
+## 8. Your rights
 
-Your information may be transferred to another country when we use service providers abroad.
+You or your legal guardian may ask to access, correct or delete your personal information, ask us to stop processing it, or withdraw consent at any time.
 
-- **Recipient and contact:** {{recipient, contact details}}
-- **Country:** {{destination country}}
-- **Items and purpose:** {{items transferred, purpose}}
-- **Time and method:** Sent over an encrypted connection when you use the Services
-- **Retention period:** {{recipient's retention period}}
-- **Legal basis and safeguards:** {{legal basis for the transfer}}
+- **Do it yourself:** Use the account deletion feature in the game, or edit your information in the settings of the platform you linked.
+- **Ask us:** Use the contact channel below. We will verify your identity and tell you the result within 10 days.
 
-If you do not want your information transferred, you can delete your account or contact us using the details below. Features that need the information may then be unavailable.
+We do not use or share information you have asked us to correct until the correction is made. Deleted accounts, progress and purchased items cannot be restored. Uninstalling a game does not delete information stored on our servers.
 
-## 8. Cookies, advertising identifiers and personalized ads
+Where consent is required to handle a child's personal information, we obtain it from a parent or legal guardian. This applies to children under 14 in Korea, under 13 in the United States, and under the age set by local law elsewhere. If we learn that we collected information without the required consent, we will delete it without delay.
 
-This website does not set cookies and does not use analytics or advertising tools. If you change the language, your choice is stored in your browser. It is not sent to us, and clearing site data in your browser deletes it.
+## 9. Automatic collection and personalized ads
 
-In games with ads, advertising partners may collect your advertising identifier and ad interactions to show ads and measure results. We provide personalized ads only with any consent the law requires.
+**Website:** We do not set cookies or use analytics or advertising tools. If you change the language, your choice is stored only in your browser. Clearing site data in your browser deletes it.
 
-- **Advertising partners:** {{advertising partners, or "None"}}
-- **Opt out on Android:** Delete your advertising ID in the Privacy or Google section of your device settings.
-- **Opt out on iPhone and iPad:** Open Tracking under Privacy & Security in your device settings and turn off tracking requests.
-- **Turn off push notifications:** Use your device or game settings.
+**Games:** In games with ads, advertising companies may automatically collect your advertising identifier, country, IP address, device information and ad interactions. They use this to show ads and measure results. We provide personalized ads only with your consent. We list the advertising companies in section 5.
 
-You may still see ads that are not personalized after opting out.
+You can opt out of personalized ads as follows. You may still see ads that are not personalized.
 
-## 9. Your rights
+- **Android:** Delete your advertising ID in the Privacy or Google section of your device settings
+- **iPhone and iPad:** Open Tracking under Privacy & Security in your device settings and turn off tracking requests
 
-You may ask to access, correct or delete your personal information, ask us to stop processing it, or withdraw your consent at any time. A legal guardian or authorized representative may also make a request. Use the account deletion feature in the game or contact us using the details below. We will verify your identity and respond within the period required by law.
-
-Deleted accounts, progress and purchased items cannot be restored. Uninstalling a game does not delete account information stored on our servers.
-
-## 10. Children
-
-Where consent is required to handle a child's personal information, we obtain it from a parent or legal guardian. This applies to children under 14 in Korea, under 13 in the United States, and under the age set by local law elsewhere. If we learn that we collected a child's information without the required consent, we will delete it without delay.
-
-Parents and legal guardians may ask to access, correct or delete their child's information, or to stop its processing.
-
-## 11. Security
+## 10. Security
 
 - **Organizational measures:** Limiting the number of people who handle personal information
 - **Technical measures:** Access control, encryption in transit and security updates
 - **Physical measures:** Controlling access to equipment and documents that contain personal information
 
-## 12. Regional information
+## 11. Players outside Korea
 
-**European Economic Area and United Kingdom:** You may also ask us to restrict processing or transfer your data, and object to processing based on legitimate interests. You may complain to the data protection authority where you live.
+Depending on the law where you live, you may also ask us to restrict processing or transfer your data, object to processing, or opt out of sharing for personalized ads. If you live in the European Economic Area or the United Kingdom, you may complain to your data protection authority. We will not discriminate against you for using your rights.
 
-**United States:** Depending on your state, you may ask to access, correct or delete your personal information. If sharing an advertising identifier for personalized ads counts as a "sale" or "sharing" under state law, you may opt out. We will not discriminate against you for using your rights.
+## 12. Help with privacy violations
 
-## 13. Privacy contact
+In Korea, you can contact the following organizations for advice or to report a privacy violation.
 
-- **Name or department:** {{privacy officer}}
-- **Email:** {{official email}}
+| Organization                                     | Phone     | Website            |
+| ------------------------------------------------ | --------- | ------------------ |
+| Personal Information Dispute Mediation Committee | 1833-6972 | kopico.go.kr       |
+| KISA Privacy Infringement Report Center          | 118       | privacy.kisa.or.kr |
+| Supreme Prosecutors' Office                      | 1301      | spo.go.kr          |
+| Korean National Police Agency                    | 182       | ecrm.police.go.kr  |
 
-In Korea, you may also contact the KISA Privacy Infringement Report Center (privacy.kisa.or.kr, 118) or the Personal Information Dispute Mediation Committee (kopico.go.kr, 1833-6972).
+## 13. Changes to this policy
 
-## 14. Changes to this policy
+We will announce changes, with the reason and effective date, on this page at least 7 days before they take effect. We will announce changes that significantly affect your rights at least 30 days in advance and ask for your consent again where required.
 
-We will announce changes on our website or in our games at least 7 days before they take effect. We will announce changes that significantly affect your rights at least 30 days in advance and ask for your consent again where required.
+## 14. Privacy contact
 
-Effective date: {{effective date}}
+Send privacy questions, complaints and requests for help through the contact channel below.

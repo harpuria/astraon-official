@@ -1,8 +1,13 @@
 ---
+import ContactChannel from '../../components/ContactChannel.astro';
 import LegalPage from '../../components/LegalPage.astro';
 import { legalPaths } from '../../lib/content';
 
 export const getStaticPaths = () => legalPaths('terms');
 ---
 
-<LegalPage {...Astro.props} path="/terms/" />
+<LegalPage {...Astro.props} path="/terms/">
+  <div class="mt-4">
+    <ContactChannel lang={Astro.props.lang} kind="support" />
+  </div>
+</LegalPage>

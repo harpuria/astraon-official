@@ -1,6 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
-import type { Locale } from '../i18n/ui';
+import { ui, type Locale } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 interface Props {
@@ -21,9 +21,13 @@ const { Content } = await render(doc);
   available={available}
 >
   <article class="wrap pt-10 pb-16 lg:pt-16">
-    <h1 class="mb-10 text-title">{doc.data.title}</h1>
-    <div class="prose">
+    <h1 class="text-title">{doc.data.title}</h1>
+    {doc.data.pending.length > 0 && (
+      <p class="mt-4 border-l-4 border-violet pl-3 text-sm font-bold">{ui[lang].legal.notInForce}</p>
+    )}
+    <div class="prose mt-10">
       <Content />
     </div>
+    <slot />
   </article>
 </BaseLayout>

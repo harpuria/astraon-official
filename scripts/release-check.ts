@@ -22,8 +22,8 @@ for (const file of readdirSync(games).filter((name) => name.endsWith('.json'))) 
   if (!game.published) continue;
   if (game.sample) missing.push(`예시 게임이 공개 상태 (${games}/${file})`);
   if (game.status === 'in-development') continue;
-  // 스토어 등록에는 게임별 지원·개인정보처리방침 URL이 필요하다.
-  for (const slug of ['support', 'privacy']) {
+  // 스토어 등록에 필요한 지원 페이지. 개인정보 처리방침은 공용(/privacy/)을 쓰며 아래에서 확인한다.
+  for (const slug of ['support']) {
     for (const lang of ['en', 'ko']) {
       const doc = `src/content/game-docs/${lang}/${file.replace('.json', '')}-${slug}.md`;
       const text = existsSync(doc) ? readFileSync(doc, 'utf8') : '';
@@ -39,6 +39,7 @@ for (const slug of ['privacy', 'terms']) {
     const text = readFileSync(file, 'utf8');
     const blanks = text.match(/\{\{.+?\}\}/g)?.length ?? 0;
     if (blanks > 0) missing.push(`빈칸 ${blanks}개 남음 (${file})`);
+    if (/^pending:\n/m.test(text)) missing.push(`시행 전에 정할 항목이 남음: pending (${file})`);
     if (!/^published: true$/m.test(text)) missing.push(`법적 문서 비공개 상태 (${file})`);
   }
 }

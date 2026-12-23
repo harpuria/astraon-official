@@ -251,7 +251,8 @@ export const cmsConfig: CmsConfig = {
       label: '게임별 문서',
       label_singular: '문서',
       icon: 'description',
-      description: '게임마다 필요한 지원, 개인정보처리방침, 이용약관, 계정 삭제 안내입니다.',
+      description:
+        '게임마다 필요한 지원과 계정 삭제 안내입니다. 개인정보 처리방침과 이용약관은 공용을 쓰므로 예외가 있는 게임만 만듭니다.',
       folder: 'src/content/game-docs',
       i18n: true,
       slug: { template: '{{game}}-{{type}}', editable: false },
