@@ -142,7 +142,8 @@ test('내부 링크가 모두 열리고 외부 링크는 예시 플랫폼뿐이�
     const hrefs = await page
       .locator('a')
       .evaluateAll((els) => els.map((el) => el.getAttribute('href') ?? ''));
-    hrefs.forEach((h) => links.add(h));
+    // 상대 경로는 그 페이지를 기준으로 실제 주소로 바꾼다.
+    hrefs.forEach((h) => links.add(h.startsWith('.') ? new URL(h, page.url()).pathname : h));
     await expect(page.locator('form')).toHaveCount(0);
   }
   const stores = [

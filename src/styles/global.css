@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* 편집 화면과 문구는 클래스 이름이 아니므로 훑지 않는다. */
 @source not '../../cms';
+@source not '../../scripts';
 @source not '../content';
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 

@@ -62,8 +62,13 @@ const copy = (name: string, label: string, icon: string, fields: Field[]) => ({
 
 export const cmsConfig: CmsConfig = {
   load_config_file: false,
-  // 내 컴퓨터에서만 편집하는 동안에는 연결하지 않는 이름이다. 웹 편집을 켤 때 실제 저장소로 바꾼다.
-  backend: { name: 'github', repo: 'local/astraon-website' },
+  // 웹에서 저장하면 main 브랜치에 바로 커밋된다. 로그인 서버가 없으므로 GitHub 액세스 토큰만 받는다.
+  backend: {
+    name: 'github',
+    repo: 'harpuria/astraon-official',
+    branch: 'main',
+    auth_methods: ['token'],
+  },
   app_title: '아스트라온 콘텐츠 관리',
   show_preview_links: false,
   media_folder: 'src/assets/art',

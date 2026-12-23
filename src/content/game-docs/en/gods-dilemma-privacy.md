@@ -36,7 +36,7 @@ CrazyGames and Google Play handle information they collect directly under their 
 
 ## 6. Your rights
 
-You or your legal guardian may ask to access, correct or delete your personal information, or to stop its processing. See [Account deletion](/games/gods-dilemma/account-deletion/) for how to delete your account.
+You or your legal guardian may ask to access, correct or delete your personal information, or to stop its processing. See [Account deletion](../account-deletion/) for how to delete your account.
 
 ## 7. Children
 

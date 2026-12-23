@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "build": "astro check && astro build",
+    "build:admin": "node scripts/build-admin.ts",
     "preview": "astro preview",
     "test": "playwright test",
     "format": "prettier --write .",

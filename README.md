@@ -6,28 +6,38 @@ Astro 정적 사이트. 영어는 `/`, 한국어는 `/ko/`입니다. 설계 문�
 
 Node 22.23.4 이상과 npm이 필요합니다.
 
-| 명령                              | 하는 일                                               |
-| --------------------------------- | ----------------------------------------------------- |
-| `npm ci`                          | 의존성 설치                                           |
-| `npm run dev`                     | 로컬 개발 서버                                        |
-| `npm run check`                   | 타입 검사                                             |
-| `npm run build`                   | 타입 검사 후 `dist/` 생성                             |
-| `npm run preview`                 | 빌드 결과 확인                                        |
-| `npx playwright install chromium` | 테스트용 브라우저 설치 (처음 한 번)                   |
-| `npm test`                        | `dist/` 대상 브라우저·접근성 테스트 (먼저 build 실행) |
-| `npm run format`                  | 코드 정리                                             |
-| `npm run release:check`           | 공개 전 미확정 항목 확인. 남아 있으면 실패            |
-| `npm run assets:brand`            | 키트 로고에서 사이트용 로고·파비콘 재생성             |
+| 명령                              | 하는 일                                                 |
+| --------------------------------- | ------------------------------------------------------- |
+| `npm ci`                          | 의존성 설치                                             |
+| `npm run dev`                     | 로컬 개발 서버                                          |
+| `npm run check`                   | 타입 검사                                               |
+| `npm run build`                   | 타입 검사 후 `dist/` 생성                               |
+| `npm run build:admin`             | 웹 편집 화면을 `dist/admin/`에 추가 (build 다음에 실행) |
+| `npm run preview`                 | 빌드 결과 확인                                          |
+| `npx playwright install chromium` | 테스트용 브라우저 설치 (처음 한 번)                     |
+| `npm test`                        | `dist/` 대상 브라우저·접근성 테스트 (먼저 build 실행)   |
+| `npm run format`                  | 코드 정리                                               |
+| `npm run release:check`           | 공개 전 미확정 항목 확인. 남아 있으면 실패              |
+| `npm run assets:brand`            | 키트 로고에서 사이트용 로고·파비콘 재생성               |
 
 ## 콘텐츠 수정
 
 ### 편집 화면(CMS)
 
-[Sveltia CMS](https://sveltiacms.app/)로 파일을 직접 열지 않고 고칩니다. 내 컴퓨터에서만 열리며 빌드 결과에는 들어가지 않습니다.
+[Sveltia CMS](https://sveltiacms.app/)로 파일을 직접 열지 않고 고칩니다. 내 컴퓨터에서는 `npm run dev`로, 웹에서는 배포한 사이트의 `/admin/`에서 엽니다. `npm run build`의 결과에는 들어가지 않고, 배포할 때 `npm run build:admin`이 더합니다.
+
+**내 컴퓨터에서 편집**
 
 1. `npm run dev`를 실행하고 Chrome이나 Edge에서 `http://localhost:4321/admin/`을 엽니다. Safari와 Firefox에서는 쓸 수 없습니다.
 2. "로컬 저장소로 작업"을 누르고 이 프로젝트 폴더를 고른 뒤 편집을 허용합니다.
 3. 고친 뒤 "저장"을 누르면 파일이 바로 바뀝니다. 사이트 화면은 `http://localhost:4321/`에서 확인합니다.
+
+**웹에서 편집** (GitHub Pages 배포 후)
+
+1. GitHub에서 [세분화된 액세스 토큰](https://github.com/settings/personal-access-tokens/new)을 만듭니다. 저장소는 `astraon-official` 하나만 고르고 권한은 Contents를 Read and write로, 만료일은 짧게 정합니다.
+2. 사이트의 `/admin/`에서 "액세스 토큰으로 로그인"을 누르고 토큰을 넣습니다. 토큰은 그 브라우저에 저장되므로 공용 컴퓨터에서는 쓰지 않습니다.
+3. 저장하면 `main`에 바로 커밋되고, 검사를 통과하면 사이트가 다시 배포됩니다.
+4. 내 컴퓨터에서 이어서 작업하기 전에 `git pull`을 실행합니다.
 
 - 게임, 소식, 게임별 문서와 홈, 게임 목록, 스튜디오, 문의, 프레스 키트 문구를 고칠 수 있습니다.
 - 새 게임은 "사이트에 공개"를 켜야 보입니다. 주소는 영어 이름으로 정해지며, 저장하기 전에 오른쪽 "슬러그"에서 바꿀 수 있습니다.
