@@ -3,7 +3,7 @@ title: Privacy Policy
 description: The privacy policy that applies to all Astraon games and the Astraon website.
 published: true
 pending:
-  - 개인정보 보호책임자와 이메일
+  - 공식 이메일
   - 게임별 위탁, 국외 이전, 광고 업체
   - 시행일
 ---
@@ -134,6 +134,8 @@ In Korea, you can contact the following organizations for advice or to report a 
 
 We will announce changes, with the reason and effective date, on this page at least 7 days before they take effect. We will announce changes that significantly affect your rights at least 30 days in advance and ask for your consent again where required.
 
-## 14. Privacy contact
+## 14. Privacy officer and contact
+
+**Privacy officer:** Yun Hong Hun (Representative)
 
 Send privacy questions, complaints and requests for help through the contact channel below.

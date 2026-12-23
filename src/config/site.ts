@@ -10,8 +10,8 @@ const schema = z.object({
     support: z.email().nullable(),
   }),
   operator: z.object({
-    name: z.string(),
-    representative: z.string(),
+    name: z.object({ en: z.string(), ko: z.string() }),
+    representative: z.object({ en: z.string(), ko: z.string() }),
     registrationNumber: z.string().regex(/^\d{3}-\d{2}-\d{5}$/),
     mailOrderNumber: z.string().nullable(),
     address: z.string().nullable(),
@@ -40,8 +40,8 @@ export const site = schema.parse({
   },
   // 푸터와 법적 문서에 표시하는 사업자 정보
   operator: {
-    name: '아스트라온',
-    representative: '윤홍훈',
+    name: { en: 'Astraon', ko: '아스트라온' },
+    representative: { en: 'Yun Hong Hun', ko: '윤홍훈' },
     registrationNumber: '823-54-01083',
     mailOrderNumber: null,
     address: null,

@@ -12,7 +12,8 @@ const labels = ui[lang].operator;
 // 정해지지 않은 항목은 표시하지 않는다.
 const items = (Object.keys(labels) as (keyof typeof labels)[]).flatMap((key) => {
   const value = operator[key];
-  return value ? [{ label: labels[key], value }] : [];
+  if (!value) return [];
+  return [{ label: labels[key], value: typeof value === 'string' ? value : value[lang] }];
 });
 ---
 
