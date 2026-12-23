@@ -89,6 +89,8 @@ export const cmsConfig: CmsConfig = {
       format: 'json',
       identifier_field: 'title.en',
       summary: '{{title.ko}} ({{title.en}})',
+      // 목록에서 끌어서 정한 순서를 각 게임의 order에 저장한다.
+      reorder: true,
       slug: {
         template: '{{title.en}}',
         editable: ['create'],
@@ -132,14 +134,6 @@ export const cmsConfig: CmsConfig = {
             { name: 'en', label: '영어', widget: 'string' },
             { name: 'ko', label: '한국어', widget: 'string' },
           ],
-        },
-        {
-          name: 'order',
-          label: '표시 순서',
-          widget: 'number',
-          value_type: 'int',
-          default: 0,
-          hint: '작은 숫자가 먼저 나옵니다.',
         },
         {
           name: 'platforms',
