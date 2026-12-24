@@ -4,16 +4,7 @@ import logo from '../assets/brand/wordmark-dark.png';
 import OperatorInfo from './OperatorInfo.astro';
 import { site } from '../config/site';
 import { ui, type Locale } from '../i18n/ui';
-import {
-  getGames,
-  getLegal,
-  getNews,
-  hasContact,
-  href,
-  otherLocale,
-  parseDocId,
-  sectionHref,
-} from '../lib/content';
+import { getGames, getLegal, getNews, hasContact, href, otherLocale, sectionHref } from '../lib/content';
 
 interface Props {
   lang: Locale;
@@ -29,7 +20,7 @@ const links = [
   ...(hasNews ? [{ url: href(lang, '/news/'), label: t.nav.news }] : []),
   ...(hasGames ? [{ url: href(lang, '/press/'), label: t.press.heading }] : []),
   ...(hasContact ? [{ url: sectionHref(lang, 'contact'), label: t.nav.contact }] : []),
-  ...legal.map((doc) => ({ url: href(lang, `/${parseDocId(doc).slug}/`), label: doc.data.title })),
+  ...legal.map(({ doc, path }) => ({ url: href(lang, path), label: doc.data.title })),
 ];
 const linkClass = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline';
 ---

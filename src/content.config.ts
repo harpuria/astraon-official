@@ -57,14 +57,16 @@ const news = defineCollection({
   }),
 });
 
-// 파일 위치: legal/<privacy|terms>/<en|ko>.md. 운영자가 승인한 문서만 published: true로 둔다.
+// 파일 위치: legal/<en|ko>/<privacy|terms>-<시행일 또는 draft>.md. 개정할 때마다 파일을 새로 만든다.
 const legal = defineCollection({
-  loader: glob({ base: './src/content/legal', pattern: '{privacy,terms}/{en,ko}.md' }),
+  loader: glob({ base: './src/content/legal', pattern: '{en,ko}/*.md' }),
   schema: z.object({
+    type: z.enum(['privacy', 'terms']),
     title: z.string(),
     description: z.string(),
-    published: z.boolean(),
-    /** 시행 전에 정해야 할 항목. 남아 있으면 페이지에 '시행 전'으로 표시되고 release:check가 실패한다. */
+    /** 시행일. 없으면 초안이며, 시행일이 있는 개정판이 하나도 없을 때만 '시행 전'으로 표시된다. */
+    effectiveDate: z.coerce.date().optional(),
+    /** 시행 전에 정해야 할 항목. 남아 있으면 release:check가 실패한다. */
     pending: z.array(z.string()).default([]),
   }),
 });

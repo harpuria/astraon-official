@@ -1,33 +1,123 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import { ui, type Locale } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { href, type LegalVersion } from '../lib/content';
+import ContactChannel from './ContactChannel.astro';
+import OperatorInfo from './OperatorInfo.astro';
 
 interface Props {
   lang: Locale;
-  doc: CollectionEntry<'legal'>;
+  version: LegalVersion;
+  versions: LegalVersion[];
   available: Locale[];
-  path: string;
 }
-const { lang, doc, available, path } = Astro.props;
+const { lang, version, versions, available } = Astro.props;
+const { doc, date, status, path } = version;
+const t = ui[lang].legal;
 const { Content } = await render(doc);
+
+const short = (value = '') => value.replaceAll('-', '.');
+const long = (value: string) =>
+  new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(value));
+
+const current = versions.find((v) => v.status === 'current');
+// 시행일이 가장 가까운 예정 개정판
+const next = versions.findLast((v) => v.status === 'upcoming');
+const notice =
+  status === 'draft'
+    ? { text: t.notInForce }
+    : status === 'past'
+      ? { text: t.past, link: current, label: t.viewCurrent }
+      : status === 'upcoming'
+        ? { text: t.upcoming(long(date!)), link: current, label: t.viewCurrent }
+        : next && { text: t.announced(long(next.date!)), link: next, label: t.viewUpcoming };
 ---
 
 <BaseLayout
   lang={lang}
-  title={doc.data.title}
+  title={version.isMain ? doc.data.title : `${doc.data.title} (${short(date)})`}
   description={doc.data.description}
   path={path}
   available={available}
+  fallbackPath={`/${doc.data.type}/`}
+  noindex={!version.isMain}
 >
   <article class="wrap pt-10 pb-16 lg:pt-16">
-    <h1 class="text-title">{doc.data.title}</h1>
-    {doc.data.pending.length > 0 && (
-      <p class="mt-4 border-l-4 border-violet pl-3 text-sm font-bold">{ui[lang].legal.notInForce}</p>
-    )}
-    <div class="prose mt-10">
-      <Content />
+    <div class="mx-auto max-w-2xl">
+      <h1 class="text-title">{doc.data.title}</h1>
+      {date && (
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p>
+            <time datetime={date}>{t.effective(long(date))}</time>
+          </p>
+          {versions.length > 1 && (
+            <details class="group relative" data-versions>
+              <summary
+                aria-label={`${t.versions}: ${short(date)}`}
+                class="flex min-h-11 w-56 cursor-pointer list-none items-center justify-between rounded-ui border border-navy px-4 [&::-webkit-details-marker]:hidden"
+              >
+                {short(date)}
+                <svg
+                  class="size-4 group-open:rotate-180"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6l5 5 5-5" />
+                </svg>
+              </summary>
+              <ul class="absolute top-full right-0 z-5 mt-1 max-h-80 w-full overflow-y-auto rounded-ui border border-line bg-star shadow-lg max-sm:right-auto max-sm:left-0">
+                {versions.map((v) => (
+                  <li>
+                    <a
+                      href={href(lang, v.path)}
+                      aria-current={v.path === path ? 'page' : undefined}
+                      class="flex min-h-11 items-center justify-between px-4 -outline-offset-3 hover:underline aria-[current]:bg-navy/10 aria-[current]:font-bold"
+                    >
+                      {short(v.date)}
+                      <span class="text-sm">{t.statuses[v.status]}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+      {notice && (
+        <p class="mt-4 border-l-4 border-violet pl-3 text-sm font-bold">
+          {notice.text}{' '}
+          {notice.link && (
+            <a href={href(lang, notice.link.path)} class="underline underline-offset-4">
+              {notice.label}
+            </a>
+          )}
+        </p>
+      )}
+      <div class="prose mt-10">
+        <Content />
+      </div>
+      <OperatorInfo lang={lang} class="mt-4" />
+      <div class="mt-2">
+        <ContactChannel lang={lang} kind="support" />
+      </div>
     </div>
-    <slot />
   </article>
 </BaseLayout>
+
+<script>
+  const versions = document.querySelector<HTMLDetailsElement>('[data-versions]');
+  if (versions) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !versions.open) return;
+      versions.open = false;
+      versions.querySelector('summary')?.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (!versions.contains(event.target as Node)) versions.open = false;
+    });
+  }
+</script>

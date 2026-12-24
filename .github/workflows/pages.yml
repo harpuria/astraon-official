@@ -3,6 +3,9 @@ name: Pages
 on:
   push:
     branches: [main]
+  # 법적 문서의 시행일이 되면 새 개정판으로 바뀌도록 매일 한국 시간 0시 7분에 다시 배포한다.
+  schedule:
+    - cron: '7 15 * * *'
   workflow_dispatch:
 
 permissions:

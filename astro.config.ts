@@ -16,7 +16,8 @@ export default defineConfig({
     ...(site.officialOrigin
       ? [
           sitemap({
-            filter: (page) => !/\/(studio|games|contact)\/$/.test(page),
+            // 옛 주소와 이전 개정판은 뺀다.
+            filter: (page) => !/\/(studio|games|contact|(privacy|terms)\/[\d-]+)\/$/.test(page),
             i18n: { defaultLocale: 'en', locales: { en: 'en', ko: 'ko' } },
           }),
         ]

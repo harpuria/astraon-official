@@ -16,11 +16,10 @@ export async function getGames() {
   return games.sort((a, b) => a.data.order - b.data.order);
 }
 
-/** 문서 ID를 나눈다. 소식은 `<locale>/<slug>`, 법적 문서는 `<slug>/<locale>`이다. */
+/** 문서 ID `<locale>/<slug>`를 나눈다. */
 export function parseDocId(entry: CollectionEntry<'news'> | CollectionEntry<'legal'>) {
-  const [first, second] = entry.id.split('/') as [string, string];
-  const [slug, lang] = entry.collection === 'news' ? [second, first] : [first, second];
-  return { slug, lang: lang as Locale };
+  const [lang, slug] = entry.id.split('/') as [Locale, string];
+  return { slug, lang };
 }
 
 export async function getNews(lang: Locale) {
@@ -28,16 +27,63 @@ export async function getNews(lang: Locale) {
   return posts.sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
 }
 
-export const getLegal = (lang: Locale) =>
-  getCollection('legal', (e) => e.data.published && parseDocId(e).lang === lang);
+type LegalType = CollectionEntry<'legal'>['data']['type'];
+export type LegalStatus = 'draft' | 'past' | 'current' | 'upcoming';
 
-export async function legalPaths(slug: 'privacy' | 'terms') {
-  const docs = await getCollection('legal', (e) => e.data.published && parseDocId(e).slug === slug);
-  const available = docs.map((doc) => parseDocId(doc).lang);
-  return docs.map((doc) => {
-    const { lang } = parseDocId(doc);
-    return { params: { lang: langParam(lang) }, props: { lang, doc, available } };
+/**
+ * 한 문서의 개정판을 시행일이 늦은 순서로 돌려준다. 시행일이 없는 초안은 개정판이 하나도 없을 때만 나온다.
+ * main은 `/privacy/` 같은 대표 주소에 보여 줄 개정판이다.
+ */
+export async function getLegalVersions(type: LegalType, lang: Locale) {
+  const docs = await getCollection('legal', (e) => e.data.type === type && parseDocId(e).lang === lang);
+  const all = docs.map((doc) => {
+    const date = doc.data.effectiveDate?.toISOString().slice(0, 10);
+    if (parseDocId(doc).slug !== `${type}-${date ?? 'draft'}`) {
+      throw new Error(`파일 이름과 종류, 시행일이 다릅니다: src/content/legal/${doc.id}.md`);
+    }
+    return { doc, date };
   });
+  const dated = all.filter((v) => v.date).sort((a, b) => b.date!.localeCompare(a.date!));
+  const shown = dated.length > 0 ? dated : all;
+  // 한국 날짜 기준. 시행일이 되면 매일 도는 배포(pages.yml)가 화면을 바꾼다.
+  const today = new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const current = dated.find((v) => v.date! <= today);
+  const main = current ?? shown.at(-1);
+  return shown.map(({ doc, date }) => {
+    const status: LegalStatus = !date
+      ? 'draft'
+      : date > today
+        ? 'upcoming'
+        : date === current?.date
+          ? 'current'
+          : 'past';
+    const isMain = doc === main?.doc;
+    return { doc, date, status, isMain, path: isMain ? `/${type}/` : `/${type}/${date}/` };
+  });
+}
+export type LegalVersion = Awaited<ReturnType<typeof getLegalVersions>>[number];
+
+/** 푸터와 게임 상세에 연결할 문서 */
+export async function getLegal(lang: Locale) {
+  const versions = await Promise.all((['privacy', 'terms'] as const).map((t) => getLegalVersions(t, lang)));
+  return versions.flat().filter((v) => v.isMain);
+}
+
+export async function legalPaths(type: LegalType) {
+  const byLocale = await Promise.all(
+    locales.map(async (lang) => ({ lang, versions: await getLegalVersions(type, lang) })),
+  );
+  return byLocale.flatMap(({ lang, versions }) =>
+    versions.map((version) => ({
+      params: { lang: langParam(lang), date: version.isMain ? undefined : version.date },
+      props: {
+        lang,
+        version,
+        versions,
+        available: byLocale.filter((l) => l.versions.some((v) => v.path === version.path)).map((l) => l.lang),
+      },
+    })),
+  );
 }
 
 export const platformNames = {

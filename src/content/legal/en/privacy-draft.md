@@ -1,7 +1,7 @@
 ---
+type: privacy
 title: Privacy Policy
 description: The privacy policy that applies to all Astraon games and the Astraon website.
-published: true
 pending:
   - 공식 이메일
   - 게임별 위탁, 국외 이전, 광고 업체

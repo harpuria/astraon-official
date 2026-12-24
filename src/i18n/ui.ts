@@ -82,6 +82,14 @@ const en = {
   legal: {
     notInForce:
       'Not in effect yet. We will announce the effective date on this page before our first game launches.',
+    versions: 'Version by effective date',
+    effective: (date: string) => `Effective ${date}`,
+    past: 'This is a previous version.',
+    upcoming: (date: string) => `This version takes effect on ${date}.`,
+    announced: (date: string) => `A new version takes effect on ${date}.`,
+    viewCurrent: 'View the current version',
+    viewUpcoming: 'View the new version',
+    statuses: { draft: '', past: '', current: 'Current', upcoming: 'Upcoming' },
   },
   news: { heading: 'News', all: 'All news' },
   notFound: {
@@ -157,7 +165,17 @@ const ko: typeof en = {
     address: '주소',
     phone: '전화번호',
   },
-  legal: { notInForce: '아직 시행 전입니다. 첫 게임을 출시하기 전에 이 페이지에서 시행일을 알립니다.' },
+  legal: {
+    notInForce: '아직 시행 전입니다. 첫 게임을 출시하기 전에 이 페이지에서 시행일을 알립니다.',
+    versions: '시행일별 개정판',
+    effective: (date: string) => `시행일: ${date}`,
+    past: '이전 개정판입니다.',
+    upcoming: (date: string) => `${date}부터 시행하는 개정판입니다.`,
+    announced: (date: string) => `${date}부터 새 개정판을 시행합니다.`,
+    viewCurrent: '현재 개정판 보기',
+    viewUpcoming: '새 개정판 보기',
+    statuses: { draft: '', past: '', current: '시행 중', upcoming: '시행 예정' },
+  },
   news: { heading: '소식', all: '전체 소식' },
   notFound: {
     title: '페이지를 찾을 수 없습니다',

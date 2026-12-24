@@ -1,7 +1,7 @@
 ---
+type: terms
 title: Terms of Use
 description: The terms that apply to all Astraon games and the Astraon website.
-published: true
 pending:
   - 주소, 전화번호, 통신판매업 신고번호
   - 공식 이메일

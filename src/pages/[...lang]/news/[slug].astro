@@ -23,26 +23,28 @@ const { Content } = await render(post);
 
 <BaseLayout lang={lang} title={title} description={excerpt} path={`/news/${slug}/`} available={available}>
   <article class="wrap pt-10 pb-16 lg:pt-16">
-    <a
-      href={href(lang, '/news/')}
-      class="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-    >
-      {ui[lang].news.all}
-    </a>
-    <h1 class="mt-4 max-w-4xl text-title">{title}</h1>
-    <time datetime={publishedAt.toISOString().slice(0, 10)} class="mt-4 mb-10 block text-muted">
-      {new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(publishedAt)}
-    </time>
-    <div class="prose">
-      <Content />
-    </div>
-    {game && (
+    <div class="mx-auto max-w-2xl">
       <a
-        href={href(lang, `/games/${game.id}/`)}
-        class="mt-10 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+        href={href(lang, '/news/')}
+        class="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
       >
-        {game.data.title[lang]}
+        {ui[lang].news.all}
       </a>
-    )}
+      <h1 class="mt-4 text-title">{title}</h1>
+      <time datetime={publishedAt.toISOString().slice(0, 10)} class="mt-4 mb-10 block text-muted">
+        {new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeZone: 'UTC' }).format(publishedAt)}
+      </time>
+      <div class="prose">
+        <Content />
+      </div>
+      {game && (
+        <a
+          href={href(lang, `/games/${game.id}/`)}
+          class="mt-10 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+        >
+          {game.data.title[lang]}
+        </a>
+      )}
+    </div>
   </article>
 </BaseLayout>

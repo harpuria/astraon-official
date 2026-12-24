@@ -1,7 +1,7 @@
 ---
+type: privacy
 title: 개인정보 처리방침
 description: 아스트라온의 모든 게임과 웹사이트에 함께 적용되는 개인정보 처리 기준입니다.
-published: true
 pending:
   - 공식 이메일
   - 게임별 위탁, 국외 이전, 광고 업체

@@ -1,7 +1,7 @@
 ---
+type: terms
 title: 이용약관
 description: 아스트라온의 모든 게임과 웹사이트에 함께 적용되는 이용약관입니다.
-published: true
 pending:
   - 주소, 전화번호, 통신판매업 신고번호
   - 공식 이메일

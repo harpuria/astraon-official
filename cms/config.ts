@@ -288,6 +288,58 @@ export const cmsConfig: CmsConfig = {
         body,
       ],
     },
+    {
+      name: 'legal',
+      label: '방침과 약관',
+      label_singular: '문서',
+      icon: 'gavel',
+      description:
+        '모든 게임에 함께 쓰는 개인정보 처리방침과 이용약관입니다. 개정할 때는 최신 문서를 열어 복제하고, 새 시행일을 넣어 저장합니다. 이전 개정판은 사이트에서 날짜를 골라 볼 수 있습니다.',
+      folder: 'src/content/legal',
+      i18n: true,
+      identifier_field: 'title',
+      // 파일 이름이 시행일과 맞는지는 cms/guard.js가 저장할 때 확인한다.
+      slug: { template: "{{type}}-{{effectiveDate | default('draft')}}", editable: false },
+      summary: "{{title}} ({{effectiveDate | default('초안')}})",
+      sortable_fields: {
+        fields: ['effectiveDate', 'title'],
+        default: { field: 'effectiveDate', direction: 'descending' },
+      },
+      fields: [
+        {
+          name: 'type',
+          label: '문서 종류',
+          widget: 'select',
+          i18n: 'duplicate',
+          options: [
+            { label: '개인정보 처리방침', value: 'privacy' },
+            { label: '이용약관', value: 'terms' },
+          ],
+        },
+        {
+          name: 'effectiveDate',
+          label: '시행일',
+          widget: 'datetime',
+          type: 'date',
+          format: 'YYYY-MM-DD',
+          required: false,
+          i18n: 'duplicate',
+          hint: '저장하면 바로 공개되고, 시행일 전까지는 "시행 예정"으로 표시됩니다. 시행일이 지나면 고칠 수 없습니다. 비워 두면 초안이며, 시행일을 정한 개정판이 있으면 사이트에 나오지 않습니다.',
+        },
+        text('title', '제목'),
+        text('description', '검색 결과에 보일 설명'),
+        {
+          name: 'pending',
+          label: '시행 전에 정할 항목 (선택)',
+          label_singular: '항목',
+          widget: 'list',
+          required: false,
+          i18n: 'duplicate',
+          hint: '사이트에는 나오지 않습니다. 모두 본문에 반영한 뒤 지웁니다.',
+        },
+        { ...body, editor_components: ['table'] } as Field,
+      ],
+    },
   ],
   singletons: [
     copy('home', '홈 문구', 'home', [

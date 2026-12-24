@@ -43,12 +43,18 @@ for (const file of readdirSync(games).filter((name) => name.endsWith('.json'))) 
 
 for (const slug of ['privacy', 'terms']) {
   for (const lang of ['en', 'ko']) {
-    const file = `src/content/legal/${slug}/${lang}.md`;
+    const folder = `src/content/legal/${lang}`;
+    // 이름이 시행일로 끝나므로 마지막이 가장 새 개정판이다.
+    const name = readdirSync(folder)
+      .filter((f) => new RegExp(`^${slug}-\\d{4}-\\d{2}-\\d{2}\\.md$`).test(f))
+      .sort()
+      .at(-1);
+    if (!name) missing.push(`시행일을 정한 개정판 없음 (${folder}/${slug}-<시행일>.md)`);
+    const file = `${folder}/${name ?? `${slug}-draft.md`}`;
     const text = readFileSync(file, 'utf8');
     const blanks = text.match(/\{\{.+?\}\}/g)?.length ?? 0;
     if (blanks > 0) missing.push(`빈칸 ${blanks}개 남음 (${file})`);
     if (/^pending:\n/m.test(text)) missing.push(`시행 전에 정할 항목이 남음: pending (${file})`);
-    if (!/^published: true$/m.test(text)) missing.push(`법적 문서 비공개 상태 (${file})`);
   }
 }
 

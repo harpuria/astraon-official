@@ -13,7 +13,6 @@ import {
   getNews,
   href,
   langParam,
-  parseDocId,
   parseGameDoc,
   platformNames,
   sectionHref,
@@ -33,14 +32,14 @@ const hasList = (await getGames()).length > 1;
 const docs = (await getGameDocs(game.id)).filter((doc) => parseGameDoc(doc).lang === lang);
 // 게임 전용 문서가 없으면 모든 게임에 함께 적용되는 방침과 약관으로 연결한다.
 const shared = (await getLegal(lang))
-  .map((doc) => ({ slug: parseDocId(doc).slug, title: doc.data.title }))
-  .filter(({ slug }) => !docs.some((d) => d.data.type === slug));
+  .map(({ doc, path }) => ({ type: doc.data.type, url: path, title: doc.data.title }))
+  .filter(({ type }) => !docs.some((d) => d.data.type === type));
 const docLinks = [
   ...docs.map((doc) => ({
     url: `/games/${game.id}/${parseGameDoc(doc).slug}/`,
     title: doc.data.title,
   })),
-  ...shared.map(({ slug, title }) => ({ url: `/${slug}/`, title })),
+  ...shared,
 ];
 const news = (await getNews(lang)).filter((post) => post.data.game?.id === game.id).slice(0, 3);
 const storeLabel = status === 'released' ? t.playOn : t.viewOn;

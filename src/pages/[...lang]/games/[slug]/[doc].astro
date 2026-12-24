@@ -43,21 +43,23 @@ const { Content } = await render(doc);
   image={game.data.cover.src}
 >
   <article class="wrap pt-10 pb-16 lg:pt-16">
-    <a
-      href={href(lang, gamePath)}
-      class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
-    >
-      <span aria-hidden="true">←</span>
-      {gameTitle}
-    </a>
-    <h1 class="mt-4 text-title">{title}</h1>
-    {sample && <SampleNote lang={lang} class="mt-4" />}
-    <div class="prose mt-10">
-      <Content />
+    <div class="mx-auto max-w-2xl">
+      <a
+        href={href(lang, gamePath)}
+        class="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+      >
+        <span aria-hidden="true">←</span>
+        {gameTitle}
+      </a>
+      <h1 class="mt-4 text-title">{title}</h1>
+      {sample && <SampleNote lang={lang} class="mt-4" />}
+      <div class="prose mt-10">
+        <Content />
+      </div>
+      <section class="mt-10">
+        <h2 class="mb-2 text-2xl">{ui[lang].contact.channel}</h2>
+        <ContactChannel lang={lang} kind="support" />
+      </section>
     </div>
-    <section class="mt-10">
-      <h2 class="mb-2 text-2xl">{ui[lang].contact.channel}</h2>
-      <ContactChannel lang={lang} kind="support" />
-    </section>
   </article>
 </BaseLayout>
